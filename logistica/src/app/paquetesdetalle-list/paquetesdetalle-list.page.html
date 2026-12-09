@@ -1,0 +1,76 @@
+<app-toolbar [nombre]="titulo" color="personalizado">
+  <ion-buttons slot="end">
+    <ion-button (click)="cerrarSesion()" aria-label="Cerrar sesión"><ion-icon slot="icon-only" name="log-out-outline"></ion-icon></ion-button>
+  </ion-buttons>
+</app-toolbar>
+
+<ion-content>
+  <div class="barra-filtros">
+    <ion-searchbar [value]="busqueda" [debounce]="300" (ionInput)="handleInput($event)"
+      placeholder="Código de barras, descripción…" aria-label="Buscar paquetes"></ion-searchbar>
+
+    <ion-segment [scrollable]="true" [value]="grupoActual" (ionChange)="cambiarGrupo($event)" aria-label="Filtrar">
+      <ion-segment-button *ngFor="let grupo of grupos" [value]="grupo.clave" layout="icon-start">
+        <ion-icon [name]="grupo.icono" aria-hidden="true"></ion-icon>
+        <ion-label>{{ grupo.texto }}</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+  </div>
+
+  <div class="contenedor">
+    <p class="contador" *ngIf="!cargando && total > 0">{{ total }} paquete(s)</p>
+
+    <div *ngIf="cargando" class="cargando">
+      <ion-spinner name="crescent"></ion-spinner>
+    </div>
+
+    <div *ngIf="!cargando && total === 0" class="vacio">
+      <ion-icon name="cube-outline" aria-hidden="true"></ion-icon>
+      <h2>Sin registros</h2>
+      <p>{{ busqueda || grupoActual !== 'todos' ? 'No hay resultados con ese filtro.' : 'Los paquetes se registran dentro de cada envío.' }}</p>
+    </div>
+
+    <ion-card *ngFor="let item of paquetesdetalles" class="tarjeta" [ngClass]="'borde-' + ('primary')">
+      <div class="contenido" role="link" tabindex="0" [routerLink]="['/tabs/paquetesdetalle-view', item.idpaquete]"
+        [attr.aria-label]="'Ver detalle #' + item.idpaquete">
+        <div class="encabezado">
+          <div class="miniatura"><ion-icon [name]="'cube-outline'" aria-hidden="true"></ion-icon></div>
+          <div class="principal">
+            <span class="titulo">{{ item.codigobarras }}</span>
+            <span class="subtitulo"><ion-icon name="document-text-outline" aria-hidden="true"></ion-icon>{{ item.fkenvio?.numeroguia ?? 'Sin envío' }}</span>
+          </div>
+          <ion-badge color="medium">{{ item.pesokg | number:'1.2-2' }} kg</ion-badge>
+        </div>
+
+        <div class="datos">
+          <span><ion-icon name="resize-outline" aria-hidden="true"></ion-icon>{{ item.largocm | number:'1.0-1' }} × {{ item.anchocm | number:'1.0-1' }} × {{ item.altocm | number:'1.0-1' }} cm</span>
+          <span><ion-icon name="cube-outline" aria-hidden="true"></ion-icon>{{ (item.largocm * item.anchocm * item.altocm) / 1000000 | number:'1.3-3' }} m³</span>
+        </div>
+
+        <p class="descripcion" *ngIf="item.descripcion">{{ item.descripcion }}</p>
+      </div>
+
+      <div class="pie">
+        <span class="nota">Paquete #{{ item.idpaquete }}</span>
+        <div class="acciones">
+          <ion-button fill="clear" size="small" [routerLink]="['/tabs/paquetesdetalle-view', item.idpaquete]" aria-label="Ver detalle">
+            <ion-icon slot="icon-only" name="eye-outline"></ion-icon>
+          </ion-button>
+          <ion-button fill="clear" size="small" color="warning" *ngIf="item.fkenvio?.idenvio"
+            (click)="abrirEnvio(item.fkenvio.idenvio)" aria-label="Editar en su envío">
+            <ion-icon slot="start" name="create-outline"></ion-icon>Editar envío
+          </ion-button>
+        </div>
+      </div>
+    </ion-card>
+
+    <app-paginacion
+      [total]="total"
+      [porPagina]="porPagina"
+      [paginaActual]="paginaActual"
+      [maxPaginasVisibles]="5"
+      (paginaCambio)="cambiarPagina($event)">
+    </app-paginacion>
+  </div>
+
+</ion-content>

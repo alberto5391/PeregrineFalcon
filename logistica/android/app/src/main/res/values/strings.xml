@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Peregrine Falcon</string>
+    <string name="title_activity_main">Peregrine Falcon</string>
+    <string name="package_name">com.logistica.app</string>
+    <string name="custom_url_scheme">com.logistica.app</string>
+</resources>

@@ -1,0 +1,37 @@
+<ion-header>
+  <ion-toolbar color="personalizado">
+    <ion-buttons slot="start">
+      <ion-button (click)="cerrar()" aria-label="Cerrar"><ion-icon slot="icon-only" name="close"></ion-icon></ion-button>
+    </ion-buttons>
+    <ion-title>{{ esEdicion ? 'Editar teléfono' : 'Nuevo teléfono' }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+    <section class="seccion">
+      <h2><ion-icon name="call-outline" aria-hidden="true"></ion-icon>Teléfono</h2>
+
+      <ion-input fill="outline" label="Número (10 dígitos)" labelPlacement="floating" type="tel" inputmode="numeric"
+        formControlName="telefono" maxlength="10" autocomplete="tel-national" (ionInput)="soloDigitos($event)"></ion-input>
+      <p class="error" *ngIf="invalido('telefono')">Escribe un número de 10 dígitos.</p>
+      <p class="ayuda" *ngIf="!invalido('telefono')">Sin espacios ni lada internacional, por ejemplo 9931234567.</p>
+
+      <ion-select fill="outline" label="Tipo de teléfono" labelPlacement="floating" formControlName="tipo_telefono" interface="popover">
+        <ion-select-option *ngFor="let t of tipos" [value]="t">{{ t }}</ion-select-option>
+      </ion-select>
+    </section>
+
+    <div *ngIf="mensaje" class="aviso-error" role="alert">
+      <ion-icon name="alert-circle" aria-hidden="true"></ion-icon><span>{{ mensaje }}</span>
+    </div>
+  </form>
+</ion-content>
+
+<ion-footer class="pie-formulario">
+  <ion-button expand="block" color="personalizado" (click)="guardar()" [disabled]="enviando">
+    <ion-spinner *ngIf="enviando" name="crescent" slot="start"></ion-spinner>
+    <ion-icon *ngIf="!enviando" name="checkmark" slot="start" aria-hidden="true"></ion-icon>
+    {{ enviando ? 'Guardando…' : (esEdicion ? 'Guardar cambios' : 'Agregar teléfono') }}
+  </ion-button>
+</ion-footer>

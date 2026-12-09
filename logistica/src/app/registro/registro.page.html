@@ -1,0 +1,124 @@
+<ion-content [fullscreen]="true" class="fondo-login">
+  <!-- Fondo decorativo (igual que el login) -->
+  <div slot="fixed" class="decoracion" aria-hidden="true">
+    <svg viewBox="0 0 400 900" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <radialGradient id="brillo" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#b9a8ff" stop-opacity="0.9" />
+          <stop offset="100%" stop-color="#b9a8ff" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+      <g fill="none" stroke="#8f86d8" stroke-width="1" opacity="0.32">
+        <circle cx="430" cy="120" r="150" />
+        <circle cx="520" cy="330" r="250" />
+        <circle cx="-60" cy="930" r="200" />
+        <path d="M-40 260 C 120 140, 260 150, 440 170" />
+        <path d="M-60 860 C 120 760, 300 700, 460 640" />
+      </g>
+      <circle cx="325" cy="168" r="14" fill="url(#brillo)" />
+      <circle cx="325" cy="168" r="4" fill="#c9bdff" />
+      <circle cx="95" cy="826" r="12" fill="url(#brillo)" />
+      <circle cx="95" cy="826" r="3.5" fill="#c9bdff" />
+    </svg>
+  </div>
+
+  <a class="volver" routerLink="/login" routerDirection="back" aria-label="Volver a iniciar sesión">
+    <ion-icon name="chevron-back" aria-hidden="true"></ion-icon>Volver
+  </a>
+
+  <main class="contenedor">
+    <header class="marca">
+      <div class="logo" aria-hidden="true">
+        <img src="assets/icon/logo-login.png" alt="" />
+      </div>
+      <h1>Peregrine Falcon</h1>
+      <p>Sigue tus envíos desde cualquier lugar</p>
+    </header>
+
+    <!-- Registro completado -->
+    <section class="tarjeta exito" *ngIf="creada; else formulario" role="status" aria-live="polite">
+      <div class="icono-exito" aria-hidden="true"><ion-icon name="checkmark"></ion-icon></div>
+      <h2>¡Cuenta creada!</h2>
+      <p>Ya puedes iniciar sesión con <strong>{{ correoCreado }}</strong>. Si es el mismo correo que diste en la sucursal, verás tus envíos al entrar.</p>
+      <ion-button class="boton-ingresar" expand="block" routerLink="/login" routerDirection="back">
+        <ion-icon name="log-in-outline" slot="start" aria-hidden="true"></ion-icon>
+        Iniciar sesión
+      </ion-button>
+    </section>
+
+    <!-- Formulario -->
+    <ng-template #formulario>
+      <section class="tarjeta" aria-labelledby="titulo-registro">
+        <h2 id="titulo-registro">Crear cuenta</h2>
+        <p class="subtitulo">Regístrate para consultar y rastrear tus envíos.</p>
+
+        <form [formGroup]="form" (ngSubmit)="registrar()" novalidate>
+          <span class="etiqueta" aria-hidden="true">Nombre(s)</span>
+          <ion-input class="campo" aria-label="Nombre o nombres" fill="outline" formControlName="nombre" autocomplete="given-name"
+            maxlength="100" [class.ion-touched]="invalido('nombre')" [class.ion-invalid]="invalido('nombre')"
+            errorText="Escribe tu nombre.">
+            <ion-icon slot="start" name="person-outline" aria-hidden="true"></ion-icon>
+          </ion-input>
+
+          <div class="dos-columnas">
+            <div>
+              <span class="etiqueta" aria-hidden="true">Apellido paterno</span>
+              <ion-input class="campo" aria-label="Apellido paterno" fill="outline" formControlName="apepat"
+                autocomplete="family-name" maxlength="50" [class.ion-touched]="invalido('apepat')"
+                [class.ion-invalid]="invalido('apepat')" errorText="Escribe tu apellido paterno."></ion-input>
+            </div>
+            <div>
+              <span class="etiqueta" aria-hidden="true">Apellido materno</span>
+              <ion-input class="campo" aria-label="Apellido materno" fill="outline" formControlName="apemat"
+                maxlength="50" [class.ion-touched]="invalido('apemat')"
+                [class.ion-invalid]="invalido('apemat')" errorText="Escribe tu apellido materno."></ion-input>
+            </div>
+          </div>
+
+          <span class="etiqueta" aria-hidden="true">Correo</span>
+          <ion-input class="campo" aria-label="Correo" fill="outline" type="email" inputmode="email"
+            formControlName="email" autocomplete="email" [class.ion-touched]="invalido('email')"
+            [class.ion-invalid]="invalido('email')" errorText="Escribe un correo válido.">
+            <ion-icon slot="start" name="mail-outline" aria-hidden="true"></ion-icon>
+          </ion-input>
+          <p class="ayuda">
+            <ion-icon name="information-circle-outline" aria-hidden="true"></ion-icon>
+            Usa el mismo correo que diste en la sucursal para ver tus envíos.
+          </p>
+
+          <span class="etiqueta" aria-hidden="true">Contraseña</span>
+          <ion-input class="campo" aria-label="Contraseña" fill="outline" type="password" formControlName="password"
+            autocomplete="new-password" [class.ion-touched]="invalido('password')"
+            [class.ion-invalid]="invalido('password')" errorText="Usa al menos 8 caracteres.">
+            <ion-icon slot="start" name="lock-closed-outline" aria-hidden="true"></ion-icon>
+            <ion-input-password-toggle slot="end" showLabel="Mostrar contraseña" hideLabel="Ocultar contraseña"></ion-input-password-toggle>
+          </ion-input>
+
+          <span class="etiqueta" aria-hidden="true">Confirmar contraseña</span>
+          <ion-input class="campo" aria-label="Confirmar contraseña" fill="outline" type="password"
+            formControlName="confirmar" autocomplete="new-password" [class.ion-touched]="confirmacionInvalida"
+            [class.ion-invalid]="confirmacionInvalida" errorText="Las contraseñas no coinciden.">
+            <ion-icon slot="start" name="shield-checkmark-outline" aria-hidden="true"></ion-icon>
+            <ion-input-password-toggle slot="end" showLabel="Mostrar contraseña" hideLabel="Ocultar contraseña"></ion-input-password-toggle>
+          </ion-input>
+
+          <div *ngIf="mensaje" class="aviso" role="alert">
+            <ion-icon name="alert-circle" aria-hidden="true"></ion-icon>
+            <span>{{ mensaje }}</span>
+          </div>
+
+          <ion-button class="boton-ingresar" fill="solid" expand="block" type="submit" [disabled]="enviando">
+            <ion-spinner *ngIf="enviando" name="crescent" slot="start" aria-hidden="true"></ion-spinner>
+            <ion-icon *ngIf="!enviando" name="person-add-outline" slot="start" aria-hidden="true"></ion-icon>
+            {{ enviando ? 'Creando cuenta...' : 'Registrarme' }}
+          </ion-button>
+        </form>
+
+        <p class="registro">
+          ¿Ya tienes cuenta?
+          <a routerLink="/login" routerDirection="back">Inicia sesión</a>
+        </p>
+      </section>
+    </ng-template>
+  </main>
+</ion-content>

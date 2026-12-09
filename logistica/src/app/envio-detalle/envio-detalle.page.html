@@ -1,0 +1,48 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/envios-list"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Detalle del Envío</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-card *ngIf="envio">
+    <ion-card-header>
+      <ion-card-subtitle>Guía: {{ envio.numeroguia }}</ion-card-subtitle>
+      <ion-card-title>Estado: {{ envio.estado_actual }}</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <img *ngIf="imagenUrl" [src]="imagenUrl" alt="Comprobante de entrega" class="imagen-registro">
+      <p *ngIf="mensajeImagen" role="status">{{ mensajeImagen }}</p>
+      <p><strong>Categoría:</strong> {{ envio.categoria_paquete }}</p>
+      <p><strong>Cuidado Especial:</strong> {{ envio.tipo_cuidado }}</p>
+      <p><strong>Costo de Envío:</strong> ${{ envio.costoenvio }}</p>
+      <p><strong>Fecha de envío:</strong> {{ envio.fechadeenvio | date:'yyyy-MM-dd' }}</p>
+
+      <h2 class="ion-margin-top">Paquetes</h2>
+      <p *ngIf="!envio.paquetes?.length">Este envío no tiene paquetes registrados.</p>
+      <ion-card *ngFor="let p of envio.paquetes; let i = index">
+        <ion-card-header>
+          <ion-card-subtitle>Paquete {{ i + 1 }}</ion-card-subtitle>
+          <ion-card-title>{{ p.codigobarras || 'Sin código' }}</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <p>{{ p.descripcion }}</p>
+          <p>Medidas: {{ p.largocm }} × {{ p.anchocm }} × {{ p.altocm }} cm</p>
+          <p>Peso: {{ p.pesokg }} kg · Volumen: {{ volumen(p).toFixed(3) }} m³</p>
+        </ion-card-content>
+      </ion-card>
+      <h3 *ngIf="envio.paquetes?.length">
+        Total: {{ envio.paquetes.length }} paquete(s) · {{ decimales(pesoTotal(envio.paquetes)) }} kg · {{ volumenTotal(envio.paquetes).toFixed(3) }} m³
+      </h3>
+      <ion-button expand="block" color="warning" class="ion-margin-top" [routerLink]="['/envio-edit', envio.idenvio]">
+        Editar Envío
+      </ion-button>
+      <ion-button expand="block" color="danger" class="ion-margin-top" (click)="eliminarEnvio()">
+        Eliminar Envío
+      </ion-button>
+    </ion-card-content>
+  </ion-card>
+</ion-content>

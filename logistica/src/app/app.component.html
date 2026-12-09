@@ -1,0 +1,59 @@
+<ion-app>
+  <ion-menu contentId="main" menuId="principal" class="menu-principal" (ionWillOpen)="alAbrirMenu()">
+    <ion-content>
+      <!-- Cabecera con la marca y el usuario de la sesión -->
+      <div class="menu-cabecera">
+        <div class="menu-marca">
+          <img class="menu-logo" src="assets/icon/logo.png" alt="" />
+          <span>Peregrine Falcon</span>
+        </div>
+        <ion-menu-toggle autoHide="false">
+          <button type="button" class="menu-usuario" routerLink="/tabs/perfil" routerDirection="root"
+            aria-label="Ver mi perfil">
+            <span class="menu-avatar" aria-hidden="true"><img *ngIf="avatarUrl; else inicialesMenu" [src]="avatarUrl" alt="" /><ng-template #inicialesMenu>{{ iniciales }}</ng-template></span>
+            <span class="menu-usuario-texto">
+              <strong>{{ usuario?.nombre ?? 'Administrador' }}</strong>
+              <span>{{ usuario?.email ?? '' }}</span>
+            </span>
+            <ion-icon name="chevron-forward" class="menu-usuario-ir" aria-hidden="true"></ion-icon>
+          </button>
+        </ion-menu-toggle>
+      </div>
+
+      <nav aria-label="Menú principal">
+        <ion-list lines="none" class="menu-lista">
+          <ion-menu-toggle *ngFor="let enlace of enlaces" autoHide="false">
+            <ion-item [routerLink]="enlace.ruta" routerDirection="root" button detail="false"
+              class="menu-enlace" [class.menu-activo]="activo(enlace.ruta)"
+              [attr.aria-current]="activo(enlace.ruta) ? 'page' : null">
+              <ion-icon slot="start" [name]="enlace.icono" aria-hidden="true"></ion-icon>
+              <ion-label>{{ enlace.texto }}</ion-label>
+            </ion-item>
+          </ion-menu-toggle>
+
+          <ng-container *ngFor="let seccion of secciones">
+            <p class="menu-seccion">{{ seccion.titulo }}</p>
+            <ion-menu-toggle *ngFor="let enlace of seccion.enlaces" autoHide="false">
+              <ion-item [routerLink]="enlace.ruta" routerDirection="root" button detail="false"
+                class="menu-enlace" [class.menu-activo]="activo(enlace.ruta)"
+                [attr.aria-current]="activo(enlace.ruta) ? 'page' : null">
+                <ion-icon slot="start" [name]="enlace.icono" aria-hidden="true"></ion-icon>
+                <ion-label>{{ enlace.texto }}</ion-label>
+              </ion-item>
+            </ion-menu-toggle>
+          </ng-container>
+        </ion-list>
+      </nav>
+    </ion-content>
+
+    <ion-footer class="menu-pie">
+      <ion-menu-toggle autoHide="false">
+        <ion-item button detail="false" lines="none" class="menu-enlace menu-salir" (click)="salir()">
+          <ion-icon slot="start" name="log-out-outline" aria-hidden="true"></ion-icon>
+          <ion-label>Cerrar sesión</ion-label>
+        </ion-item>
+      </ion-menu-toggle>
+    </ion-footer>
+  </ion-menu>
+  <ion-router-outlet id="main"></ion-router-outlet>
+</ion-app>

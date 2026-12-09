@@ -1,0 +1,65 @@
+// Paginación compartida por todas las listas.
+:host {
+  display: block;
+  --acento: var(--ion-color-personalizado);
+  --acento-texto: var(--ion-color-personalizado-contrast);
+  --fondo: var(--ion-color-step-50, #f4f4f6);
+  --borde: var(--ion-color-step-150, rgba(127, 127, 127, 0.25));
+}
+@media (prefers-color-scheme: dark) {
+  :host { --fondo: #17161c; --borde: #2a2833; }
+}
+
+.paginacion {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 20px auto 0;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--fondo);
+  border: 1px solid var(--borde);
+}
+
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 6px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ion-text-color);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+
+  &:hover:not(:disabled):not(.activa) { background: rgba(var(--ion-color-personalizado-rgb), 0.15); }
+  &:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+  &:disabled { opacity: 0.3; cursor: default; }
+}
+
+.numero.activa {
+  background: var(--acento);
+  color: var(--acento-texto);
+  box-shadow: 0 2px 8px rgba(var(--ion-color-personalizado-rgb), 0.45);
+  cursor: default;
+}
+
+.flecha ion-icon { font-size: 18px; }
+
+.informacion {
+  text-align: center;
+  margin: 8px 0 0;
+  font-size: 0.8rem;
+  color: var(--ion-color-medium);
+  strong { color: var(--ion-text-color); }
+}

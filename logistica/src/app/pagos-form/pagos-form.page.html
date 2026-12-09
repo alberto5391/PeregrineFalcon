@@ -1,0 +1,68 @@
+<app-toolbar [nombre]="esEdicion ? 'Editar pago' : 'Nuevo pago'" color="personalizado" [mostrarMenu]="false">
+  <ion-buttons slot="start">
+    <ion-button (click)="cerrarModal()" aria-label="Cancelar">
+      <ion-icon slot="icon-only" name="close"></ion-icon>
+    </ion-button>
+  </ion-buttons>
+</app-toolbar>
+
+<ion-content class="formulario">
+  <div *ngIf="cargando" class="cargando">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Cargando pago…</p>
+  </div>
+
+  <form *ngIf="registroForm && !cargando" [formGroup]="registroForm" (ngSubmit)="guardar()">
+    <section class="seccion">
+      <h2><ion-icon name="cash-outline" aria-hidden="true"></ion-icon>Datos del pago</h2>
+      <ion-select fill="outline" label="Envío" labelPlacement="floating" formControlName="fkenvio" interface="popover" placeholder="Selecciona una opción">
+          <ion-select-option *ngFor="let opcion of opciones['fkenvio']" [value]="opcion.id">
+            {{ opcion.etiqueta }}
+          </ion-select-option>
+        </ion-select>
+      <p class="error" *ngIf="getError('fkenvio') as error">{{ error }}</p>
+
+      <ion-input fill="outline" label="Monto" labelPlacement="floating" type="number" formControlName="monto" min="0.01" step="0.01"></ion-input>
+      <p class="error" *ngIf="getError('monto') as error">{{ error }}</p>
+
+      <ion-select fill="outline" label="Método de pago" labelPlacement="floating" formControlName="metodo_pago"
+        interface="alert" [interfaceOptions]="{ header: 'Método de pago' }" placeholder="Selecciona el método">
+        <ion-select-option *ngFor="let op of metodos" [value]="op">{{ op }}</ion-select-option>
+      </ion-select>
+      <p class="error" *ngIf="getError('metodo_pago') as error">{{ error }}</p>
+
+      <ion-select fill="outline" label="Estado del pago" labelPlacement="floating" formControlName="estado_pago"
+        interface="popover" [interfaceOptions]="{ header: 'Estado del pago' }" placeholder="Selecciona el estado">
+        <ion-select-option *ngFor="let op of estadosPago" [value]="op">{{ op }}</ion-select-option>
+      </ion-select>
+      <p class="error" *ngIf="getError('estado_pago') as error">{{ error }}</p>
+
+      <ion-input fill="outline" label="Folio de transacción" labelPlacement="floating" type="text" formControlName="foliotransaccion" maxlength="50"></ion-input>
+      <p class="error" *ngIf="getError('foliotransaccion') as error">{{ error }}</p>
+    </section>
+
+    <section class="seccion">
+      <h2><ion-icon name="image-outline" aria-hidden="true"></ion-icon>Comprobante de pago <small>(opcional)</small></h2>
+
+      <label class="zona-imagen" for="imagen-registro" [class.con-imagen]="imagenUrl">
+        <img *ngIf="imagenUrl" [src]="imagenUrl" alt="Vista previa: comprobante de pago">
+        <ng-container *ngIf="!imagenUrl">
+          <ion-icon name="cloud-upload-outline" aria-hidden="true"></ion-icon>
+          <span>Toca para elegir una imagen</span>
+        </ng-container>
+      </label>
+      <input id="imagen-registro" class="oculto" type="file" accept="image/*" (change)="onImagenSeleccionada($event)" [disabled]="guardando">
+      <p class="ayuda" *ngIf="imagenUrl">Toca la imagen para cambiarla.</p>
+      <p class="ayuda" *ngIf="esEdicion && !imagenUrl">Si no eliges una imagen, se conserva la actual.</p>
+      <p class="error" *ngIf="mensajeImagen" role="status">{{ mensajeImagen }}</p>
+    </section>
+  </form>
+</ion-content>
+
+<ion-footer *ngIf="registroForm && !cargando" class="pie-formulario">
+  <ion-button expand="block" color="personalizado" (click)="guardar()" [disabled]="guardando">
+    <ion-spinner *ngIf="guardando" name="crescent" slot="start"></ion-spinner>
+    <ion-icon *ngIf="!guardando" name="checkmark" slot="start" aria-hidden="true"></ion-icon>
+    {{ guardando ? 'Guardando…' : (esEdicion ? 'Guardar cambios' : 'Guardar') }}
+  </ion-button>
+</ion-footer>

@@ -1,0 +1,60 @@
+<ion-card *ngIf="rastreo.envio as envio" class="resultado">
+  <ion-card-header>
+    <ion-card-subtitle>Guía {{ envio.numeroguia }}</ion-card-subtitle>
+    <ion-card-title>
+      <ion-badge [color]="color(envio.estado_actual)">{{ envio.estado_actual }}</ion-badge>
+    </ion-card-title>
+  </ion-card-header>
+  <ion-card-content>
+    <p *ngIf="!rastreo.propio" class="nota-ajeno">
+      <ion-icon name="eye-outline" aria-hidden="true"></ion-icon>
+      Este envío no está a tu nombre: solo se muestra su estado y recorrido.
+    </p>
+
+    <!-- Pasos del envío -->
+    <ol class="pasos" aria-label="Progreso del envío">
+      <li *ngFor="let p of pasos; let i = index"
+          [class.hecho]="i <= paso(envio.estado_actual)"
+          [class.problema]="problema(envio.estado_actual) && i === paso(envio.estado_actual)">
+        <span class="punto"><ion-icon [name]="p.icono" aria-hidden="true"></ion-icon></span>
+        <span class="titulo">{{ p.titulo }}</span>
+      </li>
+    </ol>
+
+    <div class="datos">
+      <p><ion-icon name="pricetag-outline" aria-hidden="true"></ion-icon>{{ envio.categoria_paquete }}</p>
+      <p><ion-icon name="shield-checkmark-outline" aria-hidden="true"></ion-icon>{{ envio.tipo_cuidado }}</p>
+      <p *ngIf="envio.fechadeenvio"><ion-icon name="calendar-outline" aria-hidden="true"></ion-icon>Enviado el {{ envio.fechadeenvio | date:'dd/MM/yyyy HH:mm' }}</p>
+      <p *ngIf="envio.fechadeentrega"><ion-icon name="flag-outline" aria-hidden="true"></ion-icon>Entregado el {{ envio.fechadeentrega | date:'dd/MM/yyyy HH:mm' }}</p>
+    </div>
+
+    <!-- Historial -->
+    <h2>Historial</h2>
+    <p *ngIf="!rastreo.historial.length" class="vacio">Aún no hay movimientos registrados.</p>
+    <ul class="linea-tiempo">
+      <li *ngFor="let e of eventos(rastreo.historial); let primero = first" [class.actual]="primero">
+        <span class="marca" aria-hidden="true"></span>
+        <div>
+          <strong>{{ e.estado }}</strong>
+          <p *ngIf="e.fksucursal">{{ e.fksucursal.nombresucursal }}</p>
+          <p *ngIf="e.ubicacion && e.ubicacion !== e.fksucursal?.nombresucursal">{{ e.ubicacion }}</p>
+          <p *ngIf="e.comentarios" class="comentario">{{ e.comentarios }}</p>
+          <time>{{ e.fechaevento | date:'dd/MM/yyyy HH:mm' }}</time>
+        </div>
+      </li>
+    </ul>
+
+    <!-- Paquetes -->
+    <h2>Paquetes ({{ envio.paquetes.length }}) · {{ totalPeso() }} kg</h2>
+    <ion-list lines="full" class="paquetes">
+      <ion-item *ngFor="let p of envio.paquetes; let n = index">
+        <ion-icon slot="start" name="cube-outline" color="personalizado" aria-hidden="true"></ion-icon>
+        <ion-label class="ion-text-wrap">
+          <h3>{{ p.codigobarras || 'Paquete ' + (n + 1) }}</h3>
+          <p *ngIf="p.descripcion">{{ p.descripcion }}</p>
+          <p>{{ p.largocm }} × {{ p.anchocm }} × {{ p.altocm }} cm · {{ p.pesokg }} kg</p>
+        </ion-label>
+      </ion-item>
+    </ion-list>
+  </ion-card-content>
+</ion-card>

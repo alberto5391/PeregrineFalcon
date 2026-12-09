@@ -1,0 +1,199 @@
+// Estilos compartidos de los listados en tarjetas (envíos, vehículos, ...).
+// Uso en el .scss de la página:  @import '../listas-comun';
+
+// Morado de acento legible en ambos temas.
+:host { --acento: var(--ion-color-personalizado); }
+@media (prefers-color-scheme: dark) {
+  :host { --acento: #b3acd9; }
+}
+
+// Buscador + filtros, fijos al hacer scroll.
+.barra-filtros {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding-bottom: 6px;
+  background: var(--ion-background-color, #fff);
+  border-bottom: 1px solid var(--ion-color-step-150, rgba(127, 127, 127, 0.2));
+
+  ion-searchbar { padding-bottom: 4px; }
+
+  ion-segment { padding: 0 8px; }
+
+  ion-segment-button {
+    min-width: auto;
+    font-size: 0.8rem;
+    text-transform: none;
+    --indicator-color: var(--acento);
+    --color-checked: var(--acento);
+    ion-icon { font-size: 16px; margin-inline-end: 4px; }
+
+    // En iOS el indicador es una píldora de fondo: texto blanco sobre morado sólido.
+    &.ios {
+      --indicator-color: var(--ion-color-personalizado);
+      --color-checked: var(--ion-color-personalizado-contrast);
+    }
+  }
+}
+
+.contenedor {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 8px 4px 88px; // espacio para el botón +
+}
+
+.contador {
+  margin: 4px 12px;
+  font-size: 0.8rem;
+  color: var(--ion-color-medium);
+}
+
+.cargando { display: flex; justify-content: center; padding: 40px; }
+
+.vacio {
+  text-align: center;
+  padding: 40px 16px;
+  color: var(--ion-color-medium);
+  ion-icon { font-size: 56px; color: var(--acento); }
+  h2 { margin: 8px 0 4px; color: var(--ion-text-color); }
+  p { margin: 0; }
+}
+
+// Tarjeta con barra de color a la izquierda según el estado.
+ion-card.tarjeta {
+  margin: 10px 8px;
+  border-radius: 16px;
+  border-left: 5px solid var(--ion-color-medium);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+
+  @each $color in (medium, primary, tertiary, success, warning, danger) {
+    &.borde-#{$color} { border-left-color: var(--ion-color-#{$color}); }
+  }
+}
+
+.contenido {
+  padding: 14px 14px 8px;
+  cursor: pointer;
+  &:focus-visible { outline: 2px solid var(--acento); outline-offset: -2px; }
+}
+
+.encabezado {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+
+  .principal { flex: 1; min-width: 0; }
+
+  .titulo {
+    display: block;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: var(--ion-text-color);
+  }
+
+  .subtitulo {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 2px;
+    font-size: 0.9rem;
+    color: var(--acento);
+  }
+
+  ion-badge {
+    flex-shrink: 0;
+    max-width: 45%;
+    padding: 5px 9px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    white-space: normal;
+    text-align: center;
+  }
+}
+
+// Foto o icono cuadrado a la izquierda del título.
+.miniatura {
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(var(--ion-color-personalizado-rgb), 0.18);
+  color: var(--acento);
+
+  img { width: 100%; height: 100%; object-fit: cover; }
+  ion-icon { font-size: 28px; }
+}
+
+.datos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 12px;
+  margin-top: 12px;
+  font-size: 0.82rem;
+  color: var(--ion-color-medium);
+
+  span { display: flex; align-items: flex-start; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
+  ion-icon { flex-shrink: 0; font-size: 15px; margin-top: 1px; }
+}
+
+.pie {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 6px 2px 14px;
+  border-top: 1px solid var(--ion-color-step-150, rgba(127, 127, 127, 0.2));
+
+  .monto { font-size: 1.05rem; font-weight: 700; color: var(--ion-text-color); }
+  .nota { font-size: 0.75rem; color: var(--ion-color-medium); }
+  .acciones { display: flex; }
+}
+
+@media (max-width: 360px) {
+  .datos { grid-template-columns: 1fr; }
+}
+
+// Texto largo (descripción, comentarios) bajo los datos, máximo 3 líneas.
+.descripcion {
+  margin: 10px 0 0;
+  font-size: 0.85rem;
+  line-height: 1.35;
+  color: var(--ion-text-color);
+  opacity: 0.85;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+// Punto de color junto a un dato (p. ej. gravedad).
+.datos .punto {
+  flex-shrink: 0;
+  width: 9px;
+  height: 9px;
+  margin-top: 4px;
+  border-radius: 50%;
+}
+@each $color in (medium, primary, tertiary, success, warning, danger) {
+  .c-#{$color} { background: var(--ion-color-#{$color}); }
+}
+
+// Miniatura redonda con iniciales (personas).
+.miniatura.redonda { border-radius: 50%; }
+.miniatura .iniciales { font-size: 1.1rem; font-weight: 700; letter-spacing: 0.5px; }
+
+// Filtro como selector que abre una lista (cuando hay muchas opciones).
+.selector-filtro {
+  margin: 0 12px 4px;
+  --background: var(--ion-color-step-50, rgba(127, 127, 127, 0.08));
+  --border-radius: 12px;
+  --min-height: 44px;
+  ion-icon { color: var(--acento); margin-inline-end: 12px; }
+  ion-select { --placeholder-opacity: 1; font-weight: 600; }
+}

@@ -1,0 +1,80 @@
+<app-toolbar [nombre]="titulo" color="personalizado">
+  <ion-buttons slot="end">
+    <ion-button (click)="cerrarSesion()" aria-label="Cerrar sesión"><ion-icon slot="icon-only" name="log-out-outline"></ion-icon></ion-button>
+  </ion-buttons>
+</app-toolbar>
+
+<ion-content>
+  <div class="barra-filtros">
+    <ion-searchbar [value]="busqueda" [debounce]="300" (ionInput)="handleInput($event)"
+      placeholder="Nombre o clave…" aria-label="Buscar municipios"></ion-searchbar>
+
+    <!-- Filtro por estado: al tocarlo se abre la lista de estados -->
+    <ion-item class="selector-filtro" lines="none">
+      <ion-icon slot="start" name="map-outline" aria-hidden="true"></ion-icon>
+      <ion-select label="Estado" labelPlacement="start" interface="alert" [interfaceOptions]="{ header: 'Filtrar por estado' }"
+        [value]="grupoActual" (ionChange)="cambiarGrupo($event)" okText="Aplicar" cancelText="Cancelar">
+        <ion-select-option *ngFor="let grupo of grupos" [value]="grupo.clave">
+          {{ grupo.clave === 'todos' ? 'Todos los estados' : grupo.texto }}
+        </ion-select-option>
+      </ion-select>
+    </ion-item>
+  </div>
+
+  <div class="contenedor">
+    <p class="contador" *ngIf="!cargando && total > 0">{{ total }} municipio(s)</p>
+
+    <div *ngIf="cargando" class="cargando">
+      <ion-spinner name="crescent"></ion-spinner>
+    </div>
+
+    <div *ngIf="!cargando && total === 0" class="vacio">
+      <ion-icon name="location-outline" aria-hidden="true"></ion-icon>
+      <h2>Sin registros</h2>
+      <p>{{ busqueda || grupoActual !== 'todos' ? 'No hay resultados con ese filtro.' : 'Registra el primero con el botón +.' }}</p>
+    </div>
+
+    <ion-card *ngFor="let item of municipios" class="tarjeta borde-primary">
+      <div class="contenido" role="link" tabindex="0" [routerLink]="['/tabs/municipios-view', item.idmunicipio]"
+        [attr.aria-label]="'Ver detalle #' + item.idmunicipio">
+        <div class="encabezado">
+          <div class="miniatura"><ion-icon name="location-outline" aria-hidden="true"></ion-icon></div>
+          <div class="principal">
+            <span class="titulo">{{ item.munnombre }}</span>
+            <span class="subtitulo"><ion-icon name="map-outline" aria-hidden="true"></ion-icon>{{ item.fkestado?.estadonombre ?? 'Sin estado' }}</span>
+          </div>
+          <ion-badge color="medium">{{ item.munclave }}</ion-badge>
+        </div>
+      </div>
+
+      <div class="pie">
+        <span class="nota">Municipio #{{ item.idmunicipio }}</span>
+        <div class="acciones">
+          <ion-button fill="clear" size="small" [routerLink]="['/tabs/municipios-view', item.idmunicipio]" aria-label="Ver detalle">
+            <ion-icon slot="icon-only" name="eye-outline"></ion-icon>
+          </ion-button>
+          <ion-button fill="clear" size="small" color="warning" (click)="editarMunicipio(item.idmunicipio)" aria-label="Editar municipio">
+            <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+          </ion-button>
+          <ion-button fill="clear" size="small" color="danger" (click)="confirmarEliminar(item.idmunicipio, item.munnombre)" aria-label="Eliminar municipio">
+            <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+          </ion-button>
+        </div>
+      </div>
+    </ion-card>
+
+    <app-paginacion
+      [total]="total"
+      [porPagina]="porPagina"
+      [paginaActual]="paginaActual"
+      [maxPaginasVisibles]="5"
+      (paginaCambio)="cambiarPagina($event)">
+    </app-paginacion>
+  </div>
+
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button color="personalizado" (click)="nuevoMunicipio()" aria-label="Nuevo municipio">
+      <ion-icon name="add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

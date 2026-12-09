@@ -1,0 +1,49 @@
+<app-toolbar [nombre]="esEdicion ? 'Editar cliente' : 'Nuevo cliente'" color="personalizado" [mostrarMenu]="false">
+  <ion-buttons slot="start">
+    <ion-button (click)="cerrarModal()" aria-label="Cancelar">
+      <ion-icon slot="icon-only" name="close"></ion-icon>
+    </ion-button>
+  </ion-buttons>
+</app-toolbar>
+
+<ion-content class="formulario">
+  <div *ngIf="cargando" class="cargando">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Cargando cliente…</p>
+  </div>
+
+  <form *ngIf="registroForm && !cargando" [formGroup]="registroForm" (ngSubmit)="guardar()">
+    <section class="seccion">
+      <h2><ion-icon name="person-outline" aria-hidden="true"></ion-icon>Datos del cliente</h2>
+      <ion-input fill="outline" label="Nombre" labelPlacement="floating" type="text" formControlName="clinombre" maxlength="100"></ion-input>
+      <p class="error" *ngIf="getError('clinombre') as error">{{ error }}</p>
+
+      <ion-input fill="outline" label="Apellido paterno" labelPlacement="floating" type="text" formControlName="cliapepat" maxlength="50"></ion-input>
+      <p class="error" *ngIf="getError('cliapepat') as error">{{ error }}</p>
+
+      <ion-input fill="outline" label="Apellido materno" labelPlacement="floating" type="text" formControlName="cliapemat" maxlength="50"></ion-input>
+      <p class="error" *ngIf="getError('cliapemat') as error">{{ error }}</p>
+
+      <ion-input fill="outline" label="Correo electrónico" labelPlacement="floating" type="email" formControlName="cliemail" maxlength="150"></ion-input>
+      <p class="error" *ngIf="getError('cliemail') as error">{{ error }}</p>
+
+      <ion-input fill="outline" label="RFC" labelPlacement="floating" type="text" formControlName="clirfc" maxlength="13"></ion-input>
+      <p class="error" *ngIf="getError('clirfc') as error">{{ error }}</p>
+
+      <ion-input fill="outline" label="CURP" labelPlacement="floating" type="text" formControlName="clicurp" maxlength="18"></ion-input>
+      <p class="error" *ngIf="getError('clicurp') as error">{{ error }}</p>
+
+      <div class="interruptor">
+        <ion-toggle formControlName="activo" labelPlacement="start" justify="space-between">Activo</ion-toggle>
+      </div>
+    </section>
+  </form>
+</ion-content>
+
+<ion-footer *ngIf="registroForm && !cargando" class="pie-formulario">
+  <ion-button expand="block" color="personalizado" (click)="guardar()" [disabled]="guardando">
+    <ion-spinner *ngIf="guardando" name="crescent" slot="start"></ion-spinner>
+    <ion-icon *ngIf="!guardando" name="checkmark" slot="start" aria-hidden="true"></ion-icon>
+    {{ guardando ? 'Guardando…' : (esEdicion ? 'Guardar cambios' : 'Guardar') }}
+  </ion-button>
+</ion-footer>

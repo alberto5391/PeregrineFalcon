@@ -1,0 +1,78 @@
+<ion-header>
+  <ion-toolbar color="personalizado">
+    <ion-buttons slot="start">
+      <ion-button (click)="cerrar()" aria-label="Cerrar"><ion-icon slot="icon-only" name="close"></ion-icon></ion-button>
+    </ion-buttons>
+    <ion-title>{{ esEdicion ? 'Editar dirección' : 'Nueva dirección' }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+    <section class="seccion">
+      <h2><ion-icon name="home-outline" aria-hidden="true"></ion-icon>Domicilio</h2>
+
+      <ion-select fill="outline" label="Tipo de domicilio" labelPlacement="floating" formControlName="tipo_domicilio" interface="popover">
+        <ion-select-option *ngFor="let t of tipos" [value]="t">{{ t }}</ion-select-option>
+      </ion-select>
+
+      <ion-input fill="outline" label="Calle" labelPlacement="floating" formControlName="calle" maxlength="150"
+        autocomplete="address-line1"></ion-input>
+      <p class="error" *ngIf="invalido('calle')">Escribe la calle.</p>
+
+      <div class="dos-columnas">
+        <div>
+          <ion-input fill="outline" label="Núm. exterior" labelPlacement="floating" formControlName="numex" maxlength="20"></ion-input>
+          <p class="error" *ngIf="invalido('numex')">Obligatorio.</p>
+        </div>
+        <div>
+          <ion-input fill="outline" label="Núm. interior (opcional)" labelPlacement="floating" formControlName="numint" maxlength="20"></ion-input>
+        </div>
+      </div>
+
+      <ion-input fill="outline" label="Colonia" labelPlacement="floating" formControlName="colonia" maxlength="150"></ion-input>
+      <p class="error" *ngIf="invalido('colonia')">Escribe la colonia.</p>
+
+      <ion-input fill="outline" label="Código postal" labelPlacement="floating" formControlName="codigopostal"
+        inputmode="numeric" maxlength="5" autocomplete="postal-code" (ionInput)="soloDigitosCp($event)"></ion-input>
+      <p class="error" *ngIf="invalido('codigopostal')">El código postal tiene 5 dígitos.</p>
+    </section>
+
+    <section class="seccion">
+      <h2><ion-icon name="map-outline" aria-hidden="true"></ion-icon>Ubicación</h2>
+      <div *ngIf="cargandoCatalogo" class="cargando"><ion-spinner name="crescent"></ion-spinner></div>
+
+      <ng-container *ngIf="!cargandoCatalogo">
+        <ion-select fill="outline" label="Estado" labelPlacement="floating" formControlName="estado"
+          interface="alert" [interfaceOptions]="{ header: 'Estado' }" placeholder="Selecciona el estado">
+          <ion-select-option *ngFor="let e of catalogo.estados" [value]="e.idestado">{{ e.estadonombre }}</ion-select-option>
+        </ion-select>
+        <p class="error" *ngIf="invalido('estado')">Elige el estado.</p>
+
+        <ion-select fill="outline" label="Municipio" labelPlacement="floating" formControlName="fkmunicipio"
+          interface="alert" [interfaceOptions]="{ header: 'Municipio' }"
+          [placeholder]="form.get('estado')?.value ? 'Selecciona el municipio' : 'Primero elige el estado'">
+          <ion-select-option *ngFor="let m of municipios" [value]="m.idmunicipio">{{ m.munnombre }}</ion-select-option>
+        </ion-select>
+        <p class="error" *ngIf="invalido('fkmunicipio')">Elige el municipio.</p>
+        <p class="ayuda" *ngIf="form.get('estado')?.value && !municipios.length">Ese estado aún no tiene municipios registrados.</p>
+      </ng-container>
+
+      <ion-textarea fill="outline" label="Referencias" labelPlacement="floating" formControlName="referencias"
+        [autoGrow]="true" maxlength="500" placeholder="Ej. Casa blanca con portón negro, frente al parque"></ion-textarea>
+      <p class="error" *ngIf="invalido('referencias')">Escribe una referencia para encontrar el domicilio.</p>
+    </section>
+
+    <div *ngIf="mensaje" class="aviso-error" role="alert">
+      <ion-icon name="alert-circle" aria-hidden="true"></ion-icon><span>{{ mensaje }}</span>
+    </div>
+  </form>
+</ion-content>
+
+<ion-footer class="pie-formulario">
+  <ion-button expand="block" color="personalizado" (click)="guardar()" [disabled]="enviando">
+    <ion-spinner *ngIf="enviando" name="crescent" slot="start"></ion-spinner>
+    <ion-icon *ngIf="!enviando" name="checkmark" slot="start" aria-hidden="true"></ion-icon>
+    {{ enviando ? 'Guardando…' : (esEdicion ? 'Guardar cambios' : 'Agregar dirección') }}
+  </ion-button>
+</ion-footer>

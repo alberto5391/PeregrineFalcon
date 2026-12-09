@@ -1,0 +1,73 @@
+<app-toolbar [nombre]="esEdicion ? 'Editar mantenimiento' : 'Nuevo mantenimiento'" color="personalizado" [mostrarMenu]="false">
+  <ion-buttons slot="start">
+    <ion-button (click)="cerrarModal()" aria-label="Cancelar">
+      <ion-icon slot="icon-only" name="close"></ion-icon>
+    </ion-button>
+  </ion-buttons>
+</app-toolbar>
+
+<ion-content class="formulario">
+  <div *ngIf="cargando" class="cargando">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Cargando mantenimiento…</p>
+  </div>
+
+  <form *ngIf="registroForm && !cargando" [formGroup]="registroForm" (ngSubmit)="guardar()">
+    <section class="seccion">
+      <h2><ion-icon name="construct-outline" aria-hidden="true"></ion-icon>Datos del servicio</h2>
+      <ion-select fill="outline" label="Vehículo" labelPlacement="floating" formControlName="fkvehiculo" interface="popover" placeholder="Selecciona una opción">
+          <ion-select-option *ngFor="let opcion of opciones['fkvehiculo']" [value]="opcion.id">
+            {{ opcion.etiqueta }}
+          </ion-select-option>
+        </ion-select>
+      <p class="error" *ngIf="getError('fkvehiculo') as error">{{ error }}</p>
+
+      <ion-select fill="outline" label="Tipo de servicio" labelPlacement="floating" formControlName="tipo_servicio"
+        interface="alert" [interfaceOptions]="{ header: 'Tipo de servicio' }" placeholder="Selecciona el servicio">
+        <ion-select-option *ngFor="let op of tiposServicio" [value]="op">{{ op }}</ion-select-option>
+      </ion-select>
+      <p class="error" *ngIf="getError('tipo_servicio') as error">{{ error }}</p>
+
+      <ion-textarea fill="outline" label="Descripción" labelPlacement="floating" formControlName="descripcion" autoGrow="true"></ion-textarea>
+      <p class="error" *ngIf="getError('descripcion') as error">{{ error }}</p>
+
+      <ion-input fill="outline" label="Taller" labelPlacement="floating" type="text" formControlName="tallernombre" maxlength="100"></ion-input>
+      <p class="error" *ngIf="getError('tallernombre') as error">{{ error }}</p>
+
+      <ion-input fill="outline" label="Costo" labelPlacement="floating" type="number" formControlName="costo" min="0" step="0.01"></ion-input>
+      <p class="error" *ngIf="getError('costo') as error">{{ error }}</p>
+
+      <ion-input fill="outline" label="Fecha de ingreso" labelPlacement="stacked" type="date" formControlName="fechaingreso"></ion-input>
+      <p class="error" *ngIf="getError('fechaingreso') as error">{{ error }}</p>
+
+      <ion-input fill="outline" label="Fecha de salida" labelPlacement="stacked" type="date" formControlName="fechasalida"></ion-input>
+
+      <ion-input fill="outline" label="Kilometraje al servicio" labelPlacement="floating" type="number" formControlName="kmalservicio" min="0" step="1"></ion-input>
+      <p class="error" *ngIf="getError('kmalservicio') as error">{{ error }}</p>
+    </section>
+
+    <section class="seccion">
+      <h2><ion-icon name="image-outline" aria-hidden="true"></ion-icon>Factura del taller <small>(opcional)</small></h2>
+
+      <label class="zona-imagen" for="imagen-registro" [class.con-imagen]="imagenUrl">
+        <img *ngIf="imagenUrl" [src]="imagenUrl" alt="Vista previa: factura del taller">
+        <ng-container *ngIf="!imagenUrl">
+          <ion-icon name="cloud-upload-outline" aria-hidden="true"></ion-icon>
+          <span>Toca para elegir una imagen</span>
+        </ng-container>
+      </label>
+      <input id="imagen-registro" class="oculto" type="file" accept="image/*" (change)="onImagenSeleccionada($event)" [disabled]="guardando">
+      <p class="ayuda" *ngIf="imagenUrl">Toca la imagen para cambiarla.</p>
+      <p class="ayuda" *ngIf="esEdicion && !imagenUrl">Si no eliges una imagen, se conserva la actual.</p>
+      <p class="error" *ngIf="mensajeImagen" role="status">{{ mensajeImagen }}</p>
+    </section>
+  </form>
+</ion-content>
+
+<ion-footer *ngIf="registroForm && !cargando" class="pie-formulario">
+  <ion-button expand="block" color="personalizado" (click)="guardar()" [disabled]="guardando">
+    <ion-spinner *ngIf="guardando" name="crescent" slot="start"></ion-spinner>
+    <ion-icon *ngIf="!guardando" name="checkmark" slot="start" aria-hidden="true"></ion-icon>
+    {{ guardando ? 'Guardando…' : (esEdicion ? 'Guardar cambios' : 'Guardar') }}
+  </ion-button>
+</ion-footer>

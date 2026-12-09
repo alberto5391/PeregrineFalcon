@@ -1,0 +1,43 @@
+<app-toolbar [nombre]="esEdicion ? 'Editar teléfono' : 'Nuevo teléfono'" color="personalizado" [mostrarMenu]="false">
+  <ion-buttons slot="start">
+    <ion-button (click)="cerrarModal()" aria-label="Cancelar">
+      <ion-icon slot="icon-only" name="close"></ion-icon>
+    </ion-button>
+  </ion-buttons>
+</app-toolbar>
+
+<ion-content class="formulario">
+  <div *ngIf="cargando" class="cargando">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Cargando teléfono…</p>
+  </div>
+
+  <form *ngIf="registroForm && !cargando" [formGroup]="registroForm" (ngSubmit)="guardar()">
+    <section class="seccion">
+      <h2><ion-icon name="call-outline" aria-hidden="true"></ion-icon>Teléfono</h2>
+      <ion-select fill="outline" label="Cliente" labelPlacement="floating" formControlName="fkidcli" interface="popover" placeholder="Selecciona una opción">
+          <ion-select-option *ngFor="let opcion of opciones['fkidcli']" [value]="opcion.id">
+            {{ opcion.etiqueta }}
+          </ion-select-option>
+        </ion-select>
+      <p class="error" *ngIf="getError('fkidcli') as error">{{ error }}</p>
+
+      <ion-input fill="outline" label="Teléfono" labelPlacement="floating" type="tel" formControlName="telefono" maxlength="20"></ion-input>
+      <p class="error" *ngIf="getError('telefono') as error">{{ error }}</p>
+
+      <ion-select fill="outline" label="Tipo de teléfono" labelPlacement="floating" formControlName="tipo_telefono"
+        interface="popover" placeholder="Selecciona el tipo">
+        <ion-select-option *ngFor="let op of tiposTelefono" [value]="op">{{ op }}</ion-select-option>
+      </ion-select>
+      <p class="error" *ngIf="getError('tipo_telefono') as error">{{ error }}</p>
+    </section>
+  </form>
+</ion-content>
+
+<ion-footer *ngIf="registroForm && !cargando" class="pie-formulario">
+  <ion-button expand="block" color="personalizado" (click)="guardar()" [disabled]="guardando">
+    <ion-spinner *ngIf="guardando" name="crescent" slot="start"></ion-spinner>
+    <ion-icon *ngIf="!guardando" name="checkmark" slot="start" aria-hidden="true"></ion-icon>
+    {{ guardando ? 'Guardando…' : (esEdicion ? 'Guardar cambios' : 'Guardar') }}
+  </ion-button>
+</ion-footer>

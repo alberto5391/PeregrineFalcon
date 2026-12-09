@@ -1,0 +1,89 @@
+// Formulario de envío: estilos comunes + lo propio (guía, ruta, paquetes, totales).
+@use '../formularios-comun';
+
+.chip-total {
+  min-width: 28px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  text-align: center;
+  font-weight: 700;
+  color: var(--ion-color-personalizado-contrast);
+  background: var(--ion-color-personalizado);
+}
+
+// Guía generada: letra monoespaciada para leerla y dictarla fácil.
+.guia { font-family: ui-monospace, "Courier New", monospace; font-weight: 700; letter-spacing: 1.5px; }
+
+// Origen -> destino con una línea que los une.
+.ruta {
+  display: flex;
+  gap: 10px;
+}
+.ruta-linea {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 22px 0 34px;
+}
+.ruta-punto {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  &.origen { border: 3px solid var(--acento); }
+  &.destino { background: var(--acento); }
+}
+.ruta-trazo {
+  flex: 1;
+  width: 2px;
+  margin: 4px 0;
+  background: repeating-linear-gradient(to bottom, var(--acento) 0 4px, transparent 4px 8px);
+}
+.ruta-campos { flex: 1; min-width: 0; }
+
+// Paquetes
+.paquete {
+  margin-bottom: 12px;
+  padding: 12px 12px 2px;
+  border-radius: 12px;
+  border: 1px solid var(--borde);
+  background: var(--ion-background-color, #fff);
+}
+.paquete-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  strong { flex: 1; }
+  .volumen {
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    background: rgba(var(--ion-color-personalizado-rgb), 0.18);
+    color: var(--acento);
+  }
+  ion-button { margin: 0; }
+}
+.medidas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 10px;
+  @media (min-width: 520px) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.totales {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+  div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px 4px;
+    border-radius: 10px;
+    background: rgba(var(--ion-color-personalizado-rgb), 0.12);
+  }
+  span { font-size: 0.72rem; color: var(--ion-color-medium); }
+  strong { font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+}

@@ -1,0 +1,16 @@
+// Mismo diseño que el login.
+@use '../acceso-comun';
+
+.marca .logo { width: 84px; height: 84px; border-radius: 22px; margin-bottom: 14px; img { border-radius: 22px; } }
+.marca h1 { font-size: clamp(1.7rem, 8vw, 2.1rem); }
+
+// Apellidos lado a lado; en pantallas angostas uno debajo del otro.
+.dos-columnas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 12px;
+}
+
+@media (max-width: 360px) {
+  .dos-columnas { grid-template-columns: 1fr; }
+}

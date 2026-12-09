@@ -1,0 +1,142 @@
+services:
+
+  db:
+    image: mariadb:11.8
+    container_name: logistica-db
+    restart: unless-stopped
+
+    ports:
+      - "3310:3306"
+
+    environment:
+      MARIADB_ROOT_PASSWORD: root123
+      MARIADB_DATABASE: logistica
+      MARIADB_USER: logistica
+      MARIADB_PASSWORD: logistica123
+
+    volumes:
+      - mariadb_data:/var/lib/mysql
+      - ./database/init:/docker-entrypoint-initdb.d
+
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+    networks:
+      - red_logistica
+
+  cloudbeaver:
+    image: dbeaver/cloudbeaver:latest
+    container_name: logistica-cloudbeaver
+    restart: unless-stopped
+
+    ports:
+      - "8978:8978"
+
+    volumes:
+      - cloudbeaver_data:/opt/cloudbeaver/workspace
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+    networks:
+      - red_logistica
+
+  api:
+    image: directus/directus:latest
+    container_name: logistica-api
+    restart: unless-stopped
+
+    ports:
+      - "8000:8055"
+
+    environment:
+      SECRET: "logistica-directus-clave-2026"
+      ADMIN_EMAIL: "admin@applogistica.com"
+      ADMIN_PASSWORD: "admin123"
+      NODE_ENV: "development"
+      PUBLIC_URL: "http://localhost:8000"
+
+      DB_CLIENT: "mysql"
+      DB_HOST: "db"
+      DB_PORT: "3306"
+      DB_DATABASE: "logistica"
+      DB_USER: "root"
+      DB_PASSWORD: "root123"
+
+      CORS_ENABLED: "true"
+      CORS_ORIGIN: "true"
+      CORS_METHODS: "GET,POST,PATCH,DELETE,OPTIONS"
+      CORS_ALLOWED_HEADERS: "Content-Type,Authorization"
+      CORS_EXPOSED_HEADERS: "Content-Range"
+      CORS_CREDENTIALS: "true"
+
+    volumes:
+      - directus_uploads:/directus/uploads
+      - directus_extensions:/directus/extensions
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+    networks:
+      - red_logistica
+
+  app_logistica:
+    build:
+      context: ./logistica
+
+    container_name: logistica-ionic
+    restart: unless-stopped
+
+    ports:
+      - "8100:8100"
+
+    volumes:
+      - ./logistica:/app
+      - logistica_node_modules:/app/node_modules
+
+    environment:
+      CHOKIDAR_USEPOLLING: "true"
+      WATCHPACK_POLLING: "true"
+
+    depends_on:
+      - api
+
+    networks:
+      - red_logistica
+
+    stdin_open: true
+    tty: true
+
+  swagger:
+    image: swaggerapi/swagger-ui:latest
+    container_name: logistica-swagger
+    restart: unless-stopped
+
+    ports:
+      - "8081:8080"
+
+    environment:
+      SWAGGER_JSON_URL: "http://localhost:8000/server/specs/oas"
+
+    depends_on:
+      - api
+
+    networks:
+      - red_logistica
+
+
+volumes:
+  mariadb_data:
+  logistica_node_modules:
+  cloudbeaver_data:
+  directus_uploads:
+  directus_extensions:
+
+networks:
+  red_logistica:
+    driver: bridge

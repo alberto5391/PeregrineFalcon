@@ -1,0 +1,21 @@
+<nav class="paginacion" *ngIf="totalPaginas > 1" aria-label="Paginación">
+  <button type="button" class="flecha" [disabled]="paginaActual === 1" (click)="anterior()" aria-label="Página anterior">
+    <ion-icon name="chevron-back" aria-hidden="true"></ion-icon>
+  </button>
+
+  <button type="button" *ngFor="let pagina of paginasVisibles" class="numero"
+    [class.activa]="pagina === paginaActual"
+    [attr.aria-current]="pagina === paginaActual ? 'page' : null"
+    [attr.aria-label]="'Página ' + pagina"
+    (click)="cambiarPagina(pagina)">
+    {{ pagina }}
+  </button>
+
+  <button type="button" class="flecha" [disabled]="paginaActual === totalPaginas" (click)="siguiente()" aria-label="Página siguiente">
+    <ion-icon name="chevron-forward" aria-hidden="true"></ion-icon>
+  </button>
+</nav>
+
+<p class="informacion" *ngIf="total > 0">
+  Página <strong>{{ paginaActual }}</strong> de {{ totalPaginas }} · {{ total }} registros
+</p>

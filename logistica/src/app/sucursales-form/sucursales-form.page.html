@@ -1,0 +1,53 @@
+<app-toolbar [nombre]="esEdicion ? 'Editar sucursal' : 'Nueva sucursal'" color="personalizado" [mostrarMenu]="false">
+  <ion-buttons slot="start">
+    <ion-button (click)="cerrarModal()" aria-label="Cancelar">
+      <ion-icon slot="icon-only" name="close"></ion-icon>
+    </ion-button>
+  </ion-buttons>
+</app-toolbar>
+
+<ion-content class="formulario">
+  <div *ngIf="cargando" class="cargando">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Cargando sucursal…</p>
+  </div>
+
+  <form *ngIf="registroForm && !cargando" [formGroup]="registroForm" (ngSubmit)="guardar()">
+    <section class="seccion">
+      <h2><ion-icon name="business-outline" aria-hidden="true"></ion-icon>Datos de la sucursal</h2>
+      <ion-input fill="outline" label="Nombre" labelPlacement="floating" type="text" formControlName="nombresucursal" maxlength="100"></ion-input>
+      <p class="error" *ngIf="getError('nombresucursal') as error">{{ error }}</p>
+
+      <ion-select fill="outline" label="Tipo de sucursal" labelPlacement="floating" formControlName="tipo_sucursal"
+        interface="alert" [interfaceOptions]="{ header: 'Tipo de sucursal' }" placeholder="Selecciona el tipo">
+        <ion-select-option *ngFor="let op of tiposSucursal" [value]="op">{{ op }}</ion-select-option>
+      </ion-select>
+      <p class="error" *ngIf="getError('tipo_sucursal') as error">{{ error }}</p>
+
+      <ion-input fill="outline" label="Teléfono" labelPlacement="floating" type="tel" formControlName="telefono" maxlength="20"></ion-input>
+      <p class="error" *ngIf="getError('telefono') as error">{{ error }}</p>
+
+      <ion-select fill="outline" label="Municipio" labelPlacement="floating" formControlName="fkmun" interface="popover" placeholder="Selecciona una opción">
+          <ion-select-option *ngFor="let opcion of opciones['fkmun']" [value]="opcion.id">
+            {{ opcion.etiqueta }}
+          </ion-select-option>
+        </ion-select>
+      <p class="error" *ngIf="getError('fkmun') as error">{{ error }}</p>
+
+      <ion-textarea fill="outline" label="Dirección" labelPlacement="floating" formControlName="direcciontexto" autoGrow="true"></ion-textarea>
+      <p class="error" *ngIf="getError('direcciontexto') as error">{{ error }}</p>
+
+      <div class="interruptor">
+        <ion-toggle formControlName="activo" labelPlacement="start" justify="space-between">Activo</ion-toggle>
+      </div>
+    </section>
+  </form>
+</ion-content>
+
+<ion-footer *ngIf="registroForm && !cargando" class="pie-formulario">
+  <ion-button expand="block" color="personalizado" (click)="guardar()" [disabled]="guardando">
+    <ion-spinner *ngIf="guardando" name="crescent" slot="start"></ion-spinner>
+    <ion-icon *ngIf="!guardando" name="checkmark" slot="start" aria-hidden="true"></ion-icon>
+    {{ guardando ? 'Guardando…' : (esEdicion ? 'Guardar cambios' : 'Guardar') }}
+  </ion-button>
+</ion-footer>

@@ -1,0 +1,18 @@
+// Listado de vehículos: usa los estilos compartidos de tarjetas.
+@use '../listas-comun';
+
+// Placa con aspecto de matrícula.
+.placa {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border: 1.5px solid var(--ion-color-medium);
+  border-radius: 6px;
+  font-family: ui-monospace, 'Courier New', monospace;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: var(--ion-text-color);
+}
+
+.encabezado .miniatura { align-self: center; }

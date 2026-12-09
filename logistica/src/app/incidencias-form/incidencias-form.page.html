@@ -1,0 +1,85 @@
+<app-toolbar [nombre]="esEdicion ? 'Editar incidencia' : 'Nueva incidencia'" color="personalizado" [mostrarMenu]="false">
+  <ion-buttons slot="start">
+    <ion-button (click)="cerrarModal()" aria-label="Cancelar">
+      <ion-icon slot="icon-only" name="close"></ion-icon>
+    </ion-button>
+  </ion-buttons>
+</app-toolbar>
+
+<ion-content class="formulario">
+  <div *ngIf="cargando" class="cargando">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Cargando incidencia…</p>
+  </div>
+
+  <form *ngIf="registroForm && !cargando" [formGroup]="registroForm" (ngSubmit)="guardar()">
+    <section class="seccion">
+      <h2><ion-icon name="warning-outline" aria-hidden="true"></ion-icon>Datos de la incidencia</h2>
+      <ion-select fill="outline" label="Envío" labelPlacement="floating" formControlName="fkenvio" interface="popover" placeholder="Selecciona una opción">
+          <ion-select-option [value]="null">Sin asignar</ion-select-option>
+          <ion-select-option *ngFor="let opcion of opciones['fkenvio']" [value]="opcion.id">
+            {{ opcion.etiqueta }}
+          </ion-select-option>
+        </ion-select>
+
+      <ion-select fill="outline" label="Vehículo" labelPlacement="floating" formControlName="fkvehiculo" interface="popover" placeholder="Selecciona una opción">
+          <ion-select-option [value]="null">Sin asignar</ion-select-option>
+          <ion-select-option *ngFor="let opcion of opciones['fkvehiculo']" [value]="opcion.id">
+            {{ opcion.etiqueta }}
+          </ion-select-option>
+        </ion-select>
+
+      <ion-select fill="outline" label="Chofer" labelPlacement="floating" formControlName="fkchofer" interface="popover" placeholder="Selecciona una opción">
+          <ion-select-option [value]="null">Sin asignar</ion-select-option>
+          <ion-select-option *ngFor="let opcion of opciones['fkchofer']" [value]="opcion.id">
+            {{ opcion.etiqueta }}
+          </ion-select-option>
+        </ion-select>
+
+      <ion-select fill="outline" label="Tipo de incidencia" labelPlacement="floating" formControlName="tipo_incidencia"
+        interface="alert" [interfaceOptions]="{ header: 'Tipo de incidencia' }" placeholder="Selecciona el tipo">
+        <ion-select-option *ngFor="let op of tipos" [value]="op">{{ op }}</ion-select-option>
+      </ion-select>
+      <p class="error" *ngIf="getError('tipo_incidencia') as error">{{ error }}</p>
+
+      <ion-select fill="outline" label="Nivel de gravedad" labelPlacement="floating" formControlName="nivel_gravedad"
+        interface="popover" [interfaceOptions]="{ header: 'Nivel de gravedad' }" placeholder="Selecciona la gravedad">
+        <ion-select-option *ngFor="let op of gravedades" [value]="op">{{ op }}</ion-select-option>
+      </ion-select>
+      <p class="error" *ngIf="getError('nivel_gravedad') as error">{{ error }}</p>
+
+      <ion-select fill="outline" label="Estado de la incidencia" labelPlacement="floating" formControlName="estado_incidencia"
+        interface="popover" [interfaceOptions]="{ header: 'Estado de la incidencia' }" placeholder="Selecciona el estado">
+        <ion-select-option *ngFor="let op of estadosIncidencia" [value]="op">{{ op }}</ion-select-option>
+      </ion-select>
+      <p class="error" *ngIf="getError('estado_incidencia') as error">{{ error }}</p>
+
+      <ion-textarea fill="outline" label="Descripción" labelPlacement="floating" formControlName="descripcion" autoGrow="true"></ion-textarea>
+      <p class="error" *ngIf="getError('descripcion') as error">{{ error }}</p>
+    </section>
+
+    <section class="seccion">
+      <h2><ion-icon name="image-outline" aria-hidden="true"></ion-icon>Evidencia de la incidencia <small>(opcional)</small></h2>
+
+      <label class="zona-imagen" for="imagen-registro" [class.con-imagen]="imagenUrl">
+        <img *ngIf="imagenUrl" [src]="imagenUrl" alt="Vista previa: evidencia de la incidencia">
+        <ng-container *ngIf="!imagenUrl">
+          <ion-icon name="cloud-upload-outline" aria-hidden="true"></ion-icon>
+          <span>Toca para elegir una imagen</span>
+        </ng-container>
+      </label>
+      <input id="imagen-registro" class="oculto" type="file" accept="image/*" (change)="onImagenSeleccionada($event)" [disabled]="guardando">
+      <p class="ayuda" *ngIf="imagenUrl">Toca la imagen para cambiarla.</p>
+      <p class="ayuda" *ngIf="esEdicion && !imagenUrl">Si no eliges una imagen, se conserva la actual.</p>
+      <p class="error" *ngIf="mensajeImagen" role="status">{{ mensajeImagen }}</p>
+    </section>
+  </form>
+</ion-content>
+
+<ion-footer *ngIf="registroForm && !cargando" class="pie-formulario">
+  <ion-button expand="block" color="personalizado" (click)="guardar()" [disabled]="guardando">
+    <ion-spinner *ngIf="guardando" name="crescent" slot="start"></ion-spinner>
+    <ion-icon *ngIf="!guardando" name="checkmark" slot="start" aria-hidden="true"></ion-icon>
+    {{ guardando ? 'Guardando…' : (esEdicion ? 'Guardar cambios' : 'Guardar') }}
+  </ion-button>
+</ion-footer>

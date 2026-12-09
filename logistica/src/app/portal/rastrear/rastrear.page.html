@@ -1,0 +1,49 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar color="personalizado">
+    <ion-buttons slot="start">
+      <ion-menu-button menu="portal" aria-label="Abrir mi cuenta">
+        <ion-icon slot="icon-only" name="person-circle-outline"></ion-icon>
+      </ion-menu-button>
+    </ion-buttons>
+    <ion-title>Rastrear</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <section class="cabecera">
+    <h1>Rastrea un envío</h1>
+    <p class="saludo">Escribe el número de guía para ver su estado y recorrido.</p>
+    <form class="buscador" (ngSubmit)="rastrear()">
+      <ion-input
+        name="guia"
+        [(ngModel)]="guia"
+        fill="outline"
+        placeholder="Ej. GUIA000004"
+        maxlength="10"
+        autocapitalize="characters"
+        aria-label="Número de guía"
+        [clearInput]="true"
+        (ionClear)="limpiar()">
+        <ion-icon slot="start" name="barcode-outline" aria-hidden="true"></ion-icon>
+      </ion-input>
+      <ion-button type="submit" fill="solid" color="light" [disabled]="buscando" aria-label="Rastrear">
+        <ion-spinner *ngIf="buscando" name="crescent"></ion-spinner>
+        <ion-icon *ngIf="!buscando" slot="icon-only" name="search"></ion-icon>
+      </ion-button>
+    </form>
+  </section>
+
+  <div class="cuerpo">
+    <div *ngIf="mensaje" class="aviso" role="status">
+      <ion-icon name="information-circle" aria-hidden="true"></ion-icon>
+      <span>{{ mensaje }}</span>
+    </div>
+
+    <app-rastreo-resultado *ngIf="rastreo" [rastreo]="rastreo"></app-rastreo-resultado>
+
+    <div *ngIf="!rastreo && !mensaje" class="vacio-tarjeta">
+      <ion-icon name="locate-outline" aria-hidden="true"></ion-icon>
+      <p>Encuentra el número de guía en tu comprobante de envío.</p>
+    </div>
+  </div>
+</ion-content>

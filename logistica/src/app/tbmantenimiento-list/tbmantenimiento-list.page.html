@@ -1,0 +1,88 @@
+<app-toolbar [nombre]="titulo" color="personalizado">
+  <ion-buttons slot="end">
+    <ion-button (click)="cerrarSesion()" aria-label="Cerrar sesión"><ion-icon slot="icon-only" name="log-out-outline"></ion-icon></ion-button>
+  </ion-buttons>
+</app-toolbar>
+
+<ion-content>
+  <div class="barra-filtros">
+    <ion-searchbar [value]="busqueda" [debounce]="300" (ionInput)="handleInput($event)"
+      placeholder="Servicio, taller, descripción…" aria-label="Buscar mantenimiento"></ion-searchbar>
+
+    <ion-segment [scrollable]="true" [value]="grupoActual" (ionChange)="cambiarGrupo($event)" aria-label="Filtrar">
+      <ion-segment-button *ngFor="let grupo of grupos" [value]="grupo.clave" layout="icon-start">
+        <ion-icon [name]="grupo.icono" aria-hidden="true"></ion-icon>
+        <ion-label>{{ grupo.texto }}</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+  </div>
+
+  <div class="contenedor">
+    <p class="contador" *ngIf="!cargando && total > 0">{{ total }} servicio(s)</p>
+
+    <div *ngIf="cargando" class="cargando">
+      <ion-spinner name="crescent"></ion-spinner>
+    </div>
+
+    <div *ngIf="!cargando && total === 0" class="vacio">
+      <ion-icon name="construct-outline" aria-hidden="true"></ion-icon>
+      <h2>Sin registros</h2>
+      <p>{{ busqueda || grupoActual !== 'todos' ? 'No hay resultados con ese filtro.' : 'Registra el primero con el botón +.' }}</p>
+    </div>
+
+    <ion-card *ngFor="let item of mantenimientos" class="tarjeta" [ngClass]="'borde-' + (item.fechasalida ? 'success' : 'warning')">
+      <div class="contenido" role="link" tabindex="0" [routerLink]="['/tabs/tbmantenimiento-view', item.idmantenimiento]"
+        [attr.aria-label]="'Ver detalle #' + item.idmantenimiento">
+        <div class="encabezado">
+          <div class="miniatura"><ion-icon [name]="ap.iconoServicio(item.tipo_servicio)" aria-hidden="true"></ion-icon></div>
+          <div class="principal">
+            <span class="titulo">{{ item.tipo_servicio }}</span>
+            <span class="subtitulo"><ion-icon name="car-sport-outline" aria-hidden="true"></ion-icon>{{ item.fkvehiculo ? item.fkvehiculo.marca + ' ' + item.fkvehiculo.modelo + ' · ' + item.fkvehiculo.placa : 'Sin vehículo' }}</span>
+          </div>
+          <ion-badge [color]="item.fechasalida ? 'success' : 'warning'">{{ item.fechasalida ? 'Terminado' : 'En taller' }}</ion-badge>
+        </div>
+
+        <div class="datos">
+          <span><ion-icon name="business-outline" aria-hidden="true"></ion-icon>{{ item.tallernombre }}</span>
+          <span><ion-icon name="speedometer-outline" aria-hidden="true"></ion-icon>{{ item.kmalservicio | number }} km</span>
+          <span><ion-icon name="log-in-outline" aria-hidden="true"></ion-icon>{{ item.fechaingreso | date:'dd MMM yyyy' }}</span>
+          <span><ion-icon name="time-outline" aria-hidden="true"></ion-icon>{{ ap.dias(item.fechaingreso, item.fechasalida) ? ap.dias(item.fechaingreso, item.fechasalida) + ' día(s) en taller' : 'Listo el mismo día' }}</span>
+        </div>
+
+        <p class="descripcion" *ngIf="item.descripcion">{{ item.descripcion }}</p>
+      </div>
+
+      <div class="pie">
+        <span class="monto">{{ item.costo | currency:'MXN':'symbol-narrow':'1.2-2' }}</span>
+        <div class="acciones">
+          <ion-button fill="clear" size="small" [routerLink]="['/tabs/tbmantenimiento-view', item.idmantenimiento]" aria-label="Ver detalle">
+            <ion-icon slot="icon-only" name="eye-outline"></ion-icon>
+          </ion-button>
+          <ion-button fill="clear" size="small" color="warning" (click)="editarMantenimiento(item.idmantenimiento)" aria-label="Editar mantenimiento">
+            <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+          </ion-button>
+          <ion-button fill="clear" size="small" color="tertiary" [routerLink]="['/mantenimiento-imagen', item.idmantenimiento]" aria-label="Factura del taller">
+            <ion-icon slot="icon-only" name="image-outline"></ion-icon>
+          </ion-button>
+          <ion-button fill="clear" size="small" color="danger" (click)="confirmarEliminar(item.idmantenimiento, '#' + item.idmantenimiento + ' ' + item.tipo_servicio)" aria-label="Eliminar mantenimiento">
+            <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+          </ion-button>
+        </div>
+      </div>
+    </ion-card>
+
+    <app-paginacion
+      [total]="total"
+      [porPagina]="porPagina"
+      [paginaActual]="paginaActual"
+      [maxPaginasVisibles]="5"
+      (paginaCambio)="cambiarPagina($event)">
+    </app-paginacion>
+  </div>
+
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button color="personalizado" (click)="nuevoMantenimiento()" aria-label="Nuevo mantenimiento">
+      <ion-icon name="add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

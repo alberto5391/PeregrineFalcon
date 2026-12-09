@@ -1,0 +1,85 @@
+<app-toolbar [nombre]="titulo" color="personalizado">
+  <ion-buttons slot="end">
+    <ion-button (click)="cerrarSesion()" aria-label="Cerrar sesión"><ion-icon slot="icon-only" name="log-out-outline"></ion-icon></ion-button>
+  </ion-buttons>
+</app-toolbar>
+
+<ion-content>
+  <div class="barra-filtros">
+    <ion-searchbar [value]="busqueda" [debounce]="300" (ionInput)="handleInput($event)"
+      placeholder="Nombre, correo, RFC, CURP…" aria-label="Buscar clientes"></ion-searchbar>
+
+    <ion-segment [scrollable]="true" [value]="grupoActual" (ionChange)="cambiarGrupo($event)" aria-label="Filtrar">
+      <ion-segment-button *ngFor="let grupo of grupos" [value]="grupo.clave" layout="icon-start">
+        <ion-icon [name]="grupo.icono" aria-hidden="true"></ion-icon>
+        <ion-label>{{ grupo.texto }}</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+  </div>
+
+  <div class="contenedor">
+    <p class="contador" *ngIf="!cargando && total > 0">{{ total }} cliente(s)</p>
+
+    <div *ngIf="cargando" class="cargando">
+      <ion-spinner name="crescent"></ion-spinner>
+    </div>
+
+    <div *ngIf="!cargando && total === 0" class="vacio">
+      <ion-icon name="people-outline" aria-hidden="true"></ion-icon>
+      <h2>Sin registros</h2>
+      <p>{{ busqueda || grupoActual !== 'todos' ? 'No hay resultados con ese filtro.' : 'Registra el primero con el botón +.' }}</p>
+    </div>
+
+    <ion-card *ngFor="let item of clientes" class="tarjeta" [ngClass]="'borde-' + (item.activo ? 'success' : 'medium')">
+      <div class="contenido" role="link" tabindex="0" [routerLink]="['/tabs/clientes-view', item.idcliente]"
+        [attr.aria-label]="'Ver detalle #' + item.idcliente">
+        <div class="encabezado">
+          <div class="miniatura redonda"><span class="iniciales" aria-hidden="true">{{ ap.iniciales(item.clinombre, item.cliapepat) }}</span></div>
+          <div class="principal">
+            <span class="titulo">{{ item.clinombre }} {{ item.cliapepat }} {{ item.cliapemat }}</span>
+            <span class="subtitulo"><ion-icon name="mail-outline" aria-hidden="true"></ion-icon>{{ item.cliemail }}</span>
+          </div>
+          <ion-badge [color]="item.activo ? 'success' : 'medium'">{{ item.activo ? 'Activo' : 'Inactivo' }}</ion-badge>
+        </div>
+
+        <div class="datos">
+          <span><ion-icon name="document-text-outline" aria-hidden="true"></ion-icon>RFC {{ item.clirfc }}</span>
+          <span><ion-icon name="finger-print-outline" aria-hidden="true"></ion-icon>{{ item.clicurp }}</span>
+          <span *ngIf="item.fecha"><ion-icon name="calendar-outline" aria-hidden="true"></ion-icon>Cliente desde {{ item.fecha | date:'MMM yyyy' }}</span>
+        </div>
+      </div>
+
+      <div class="pie">
+        <span class="nota">Cliente #{{ item.idcliente }}</span>
+        <div class="acciones">
+          <ion-button fill="clear" size="small" [routerLink]="['/tabs/clientes-view', item.idcliente]" aria-label="Ver detalle">
+            <ion-icon slot="icon-only" name="eye-outline"></ion-icon>
+          </ion-button>
+          <ion-button fill="clear" size="small" color="primary" [href]="'mailto:' + item.cliemail" aria-label="Enviar correo">
+            <ion-icon slot="icon-only" name="mail-outline"></ion-icon>
+          </ion-button>
+          <ion-button fill="clear" size="small" color="warning" (click)="editarCliente(item.idcliente)" aria-label="Editar cliente">
+            <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+          </ion-button>
+          <ion-button fill="clear" size="small" color="danger" (click)="confirmarEliminar(item.idcliente, item.clinombre + ' ' + item.cliapepat)" aria-label="Eliminar cliente">
+            <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+          </ion-button>
+        </div>
+      </div>
+    </ion-card>
+
+    <app-paginacion
+      [total]="total"
+      [porPagina]="porPagina"
+      [paginaActual]="paginaActual"
+      [maxPaginasVisibles]="5"
+      (paginaCambio)="cambiarPagina($event)">
+    </app-paginacion>
+  </div>
+
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button color="personalizado" (click)="nuevoCliente()" aria-label="Nuevo cliente">
+      <ion-icon name="add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

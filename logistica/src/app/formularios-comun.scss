@@ -1,0 +1,144 @@
+// Estilos compartidos de los formularios (modales de crear / editar).
+// Uso en el .scss de la página:  @use '../formularios-comun';
+:host {
+  --acento: var(--ion-color-personalizado);
+  --superficie: var(--ion-color-step-50, #f4f4f6);
+  --borde: var(--ion-color-step-150, rgba(127, 127, 127, 0.25));
+}
+@media (prefers-color-scheme: dark) {
+  :host { --acento: #b3acd9; --superficie: #17161c; --borde: #2a2833; }
+}
+
+.cargando {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 48px 16px;
+  color: var(--ion-color-medium);
+}
+
+form {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 12px 12px 24px;
+}
+
+// Tarjeta de sección con título e icono.
+.seccion {
+  margin-bottom: 14px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 14px;
+    font-size: 1.05rem;
+    ion-icon { font-size: 20px; color: var(--acento); }
+    small { font-size: 0.75rem; font-weight: 400; color: var(--ion-color-medium); }
+  }
+
+  ion-input, ion-select, ion-textarea {
+    margin-bottom: 12px;
+    --border-radius: 10px;
+    --highlight-color-focused: var(--acento);
+  }
+}
+
+.seccion-titulo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+  h2 { margin: 0; }
+}
+
+.error {
+  margin: -6px 4px 12px;
+  font-size: 0.8rem;
+  color: var(--ion-color-danger);
+}
+
+.ayuda {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: -4px 4px 8px;
+  font-size: 0.78rem;
+  color: var(--ion-color-medium);
+  ion-icon { flex-shrink: 0; font-size: 15px; margin-top: 1px; }
+}
+
+.unidad { font-size: 0.85rem; color: var(--ion-color-medium); }
+
+.dos-columnas {
+  display: grid;
+  grid-template-columns: 1fr;
+  column-gap: 12px;
+  @media (min-width: 520px) { grid-template-columns: 1fr 1fr; }
+}
+
+// Interruptor (activo / inactivo) dentro de una caja.
+.interruptor {
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--borde);
+  background: var(--ion-background-color, #fff);
+  ion-toggle { width: 100%; --track-background-checked: var(--ion-color-success); }
+}
+
+// Botón de agregar fila (paquetes, vehículos...).
+.agregar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 12px;
+  border: 1.5px dashed var(--acento);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--acento);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  ion-icon { font-size: 20px; }
+  &:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+}
+
+// Imagen: zona para tocar y elegir archivo.
+.zona-imagen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 140px;
+  padding: 12px;
+  border: 1.5px dashed var(--borde);
+  border-radius: 12px;
+  color: var(--ion-color-medium);
+  cursor: pointer;
+  text-align: center;
+  ion-icon { font-size: 36px; color: var(--acento); }
+  img { max-width: 100%; max-height: 240px; object-fit: contain; border-radius: 8px; }
+  &.con-imagen { border-style: solid; }
+}
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+// Botón de guardar siempre visible.
+.pie-formulario {
+  padding: 8px 12px calc(8px + var(--ion-safe-area-bottom, 0px));
+  background: var(--ion-background-color, #fff);
+  border-top: 1px solid var(--borde);
+  ion-button { max-width: 720px; margin: 0 auto; --border-radius: 12px; font-weight: 700; }
+}

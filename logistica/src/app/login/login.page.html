@@ -1,0 +1,96 @@
+<ion-content [fullscreen]="true" class="fondo-login">
+  <!-- Fondo decorativo: órbitas finas con puntos de luz -->
+  <div slot="fixed" class="decoracion" aria-hidden="true">
+    <svg viewBox="0 0 400 900" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <radialGradient id="brillo" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#b9a8ff" stop-opacity="0.9" />
+          <stop offset="100%" stop-color="#b9a8ff" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+      <g fill="none" stroke="#8f86d8" stroke-width="1" opacity="0.32">
+        <circle cx="430" cy="120" r="150" />
+        <circle cx="520" cy="330" r="250" />
+        <circle cx="-60" cy="930" r="200" />
+        <path d="M-40 260 C 120 140, 260 150, 440 170" />
+        <path d="M-60 860 C 120 760, 300 700, 460 640" />
+      </g>
+      <circle cx="325" cy="168" r="14" fill="url(#brillo)" />
+      <circle cx="325" cy="168" r="4" fill="#c9bdff" />
+      <circle cx="95" cy="826" r="12" fill="url(#brillo)" />
+      <circle cx="95" cy="826" r="3.5" fill="#c9bdff" />
+    </svg>
+  </div>
+
+  <main class="contenedor">
+    <!-- Marca de la aplicación -->
+    <header class="marca">
+      <div class="logo" aria-hidden="true">
+        <img src="assets/icon/logo-login.png" alt="" />
+      </div>
+      <h1>Peregrine Falcon</h1>
+      <p>Envíos, flota y rastreo en un solo lugar</p>
+    </header>
+
+    <!-- Tarjeta de acceso -->
+    <section class="tarjeta" aria-labelledby="titulo-login">
+      <h2 id="titulo-login">Iniciar sesión</h2>
+      <p class="subtitulo">Ingresa con tu cuenta para continuar.</p>
+
+      <form [formGroup]="form" (ngSubmit)="ingresar()" novalidate>
+        <span class="etiqueta" aria-hidden="true">Correo</span>
+        <ion-input
+          class="campo"
+          aria-label="Correo"
+          fill="outline"
+          type="email"
+          inputmode="email"
+          autocomplete="username"
+          formControlName="email"
+          [class.ion-touched]="campoInvalido('email')"
+          [class.ion-invalid]="campoInvalido('email')"
+          errorText="Escribe un correo válido.">
+          <ion-icon slot="start" name="mail-outline" aria-hidden="true"></ion-icon>
+        </ion-input>
+
+        <span class="etiqueta" aria-hidden="true">Contraseña</span>
+        <ion-input
+          class="campo"
+          aria-label="Contraseña"
+          fill="outline"
+          type="password"
+          autocomplete="current-password"
+          formControlName="password"
+          [class.ion-touched]="campoInvalido('password')"
+          [class.ion-invalid]="campoInvalido('password')"
+          errorText="Escribe tu contraseña.">
+          <ion-icon slot="start" name="lock-closed-outline" aria-hidden="true"></ion-icon>
+          <ion-input-password-toggle slot="end" showLabel="Mostrar contraseña" hideLabel="Ocultar contraseña"></ion-input-password-toggle>
+        </ion-input>
+
+        <div *ngIf="mensaje" class="aviso" role="alert">
+          <ion-icon name="alert-circle" aria-hidden="true"></ion-icon>
+          <span>{{ mensaje }}</span>
+        </div>
+
+        <ion-button class="boton-ingresar" fill="solid" expand="block" type="submit" [disabled]="enviando">
+          <ion-spinner *ngIf="enviando" name="crescent" slot="start" aria-hidden="true"></ion-spinner>
+          <ion-icon *ngIf="!enviando" name="log-in-outline" slot="start" aria-hidden="true"></ion-icon>
+          {{ enviando ? 'Ingresando...' : 'Ingresar' }}
+        </ion-button>
+      </form>
+
+      <p class="registro">
+        ¿No tienes cuenta?
+        <a routerLink="/registro">Crear cuenta</a>
+      </p>
+    </section>
+
+    <!-- Lo que ofrece la app -->
+    <ul class="funciones" aria-label="Funciones de la aplicación">
+      <li><ion-icon name="cube-outline" aria-hidden="true"></ion-icon>Envíos</li>
+      <li><ion-icon name="car-outline" aria-hidden="true"></ion-icon>Flota</li>
+      <li><ion-icon name="locate-outline" aria-hidden="true"></ion-icon>Rastreo</li>
+    </ul>
+  </main>
+</ion-content>

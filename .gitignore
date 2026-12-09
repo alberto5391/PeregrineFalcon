@@ -1,0 +1,11 @@
+# Configuración local de herramientas (puede contener claves de API)
+.continue/
+
+# Dependencias y compilados de la app
+logistica/node_modules/
+logistica/www/
+logistica/.angular/
+logistica/apk/
+
+# Archivo vacío sobrante
+/ng

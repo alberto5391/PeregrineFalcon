@@ -1,0 +1,83 @@
+<app-toolbar [nombre]="esEdicion ? 'Editar chofer' : 'Nuevo chofer'" color="personalizado" [mostrarMenu]="false">
+  <ion-buttons slot="start">
+    <ion-button (click)="cerrarModal()" aria-label="Cancelar">
+      <ion-icon slot="icon-only" name="close"></ion-icon>
+    </ion-button>
+  </ion-buttons>
+</app-toolbar>
+
+<ion-content class="formulario">
+  <div *ngIf="cargando" class="cargando">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Cargando chofer…</p>
+  </div>
+
+  <form *ngIf="registroForm && !cargando" [formGroup]="registroForm" (ngSubmit)="guardar()">
+    <section class="seccion">
+      <h2><ion-icon name="id-card-outline" aria-hidden="true"></ion-icon>Datos del chofer</h2>
+      <ion-input fill="outline" label="Nombre" labelPlacement="floating" type="text" formControlName="nombrechofer" maxlength="100"></ion-input>
+      <p class="error" *ngIf="getError('nombrechofer') as error">{{ error }}</p>
+
+      <ion-input fill="outline" label="Apellido paterno" labelPlacement="floating" type="text" formControlName="apellidopat" maxlength="100"></ion-input>
+      <p class="error" *ngIf="getError('apellidopat') as error">{{ error }}</p>
+
+      <ion-input fill="outline" label="Apellido materno" labelPlacement="floating" type="text" formControlName="apellidomat" maxlength="100"></ion-input>
+      <p class="error" *ngIf="getError('apellidomat') as error">{{ error }}</p>
+
+      <ion-input fill="outline" label="Número de licencia" labelPlacement="floating" type="text" formControlName="numlicencia" maxlength="20"></ion-input>
+      <p class="error" *ngIf="getError('numlicencia') as error">{{ error }}</p>
+
+      <ion-input fill="outline" label="Vigencia de la licencia" labelPlacement="stacked" type="date" formControlName="vigencialicencia"></ion-input>
+      <p class="error" *ngIf="getError('vigencialicencia') as error">{{ error }}</p>
+
+      <div class="interruptor">
+        <ion-toggle formControlName="activo" labelPlacement="start" justify="space-between">Activo</ion-toggle>
+      </div>
+    </section>
+
+    <section class="seccion">
+      <h2><ion-icon name="car-sport-outline" aria-hidden="true"></ion-icon>Vehículos que maneja</h2>
+
+      <div formArrayName="vehiculos">
+        <div class="fila-vehiculo" *ngFor="let control of vehiculosFA.controls; let i = index">
+          <ion-select fill="outline" [label]="'Vehículo ' + (i + 1)" labelPlacement="floating" [formControlName]="i" interface="popover" placeholder="Elige un vehículo">
+            <ion-select-option *ngFor="let vehiculo of vehiculos" [value]="vehiculo.idvehiculo">{{ vehiculo.placa }} - {{ vehiculo.marca }}</ion-select-option>
+          </ion-select>
+          <ion-button fill="clear" color="danger" type="button" (click)="eliminarVehiculo(i)" [attr.aria-label]="'Quitar vehículo ' + (i + 1)">
+            <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+          </ion-button>
+        </div>
+      </div>
+
+      <p class="ayuda" *ngIf="!vehiculosFA.length">Este chofer todavía no tiene vehículos asignados.</p>
+      <button type="button" class="agregar" (click)="agregarVehiculo()">
+        <ion-icon name="add-circle-outline" aria-hidden="true"></ion-icon>Agregar vehículo
+      </button>
+      <p class="error" *ngIf="mensajeVehiculos" role="status">{{ mensajeVehiculos }}</p>
+    </section>
+
+    <section class="seccion">
+      <h2><ion-icon name="image-outline" aria-hidden="true"></ion-icon>Foto del chofer o licencia <small>(opcional)</small></h2>
+
+      <label class="zona-imagen" for="imagen-registro" [class.con-imagen]="imagenUrl">
+        <img *ngIf="imagenUrl" [src]="imagenUrl" alt="Vista previa: foto del chofer o licencia">
+        <ng-container *ngIf="!imagenUrl">
+          <ion-icon name="cloud-upload-outline" aria-hidden="true"></ion-icon>
+          <span>Toca para elegir una imagen</span>
+        </ng-container>
+      </label>
+      <input id="imagen-registro" class="oculto" type="file" accept="image/*" (change)="onImagenSeleccionada($event)" [disabled]="guardando">
+      <p class="ayuda" *ngIf="imagenUrl">Toca la imagen para cambiarla.</p>
+      <p class="ayuda" *ngIf="esEdicion && !imagenUrl">Si no eliges una imagen, se conserva la actual.</p>
+      <p class="error" *ngIf="mensajeImagen" role="status">{{ mensajeImagen }}</p>
+    </section>
+  </form>
+</ion-content>
+
+<ion-footer *ngIf="registroForm && !cargando" class="pie-formulario">
+  <ion-button expand="block" color="personalizado" (click)="guardar()" [disabled]="guardando">
+    <ion-spinner *ngIf="guardando" name="crescent" slot="start"></ion-spinner>
+    <ion-icon *ngIf="!guardando" name="checkmark" slot="start" aria-hidden="true"></ion-icon>
+    {{ guardando ? 'Guardando…' : (esEdicion ? 'Guardar cambios' : 'Guardar') }}
+  </ion-button>
+</ion-footer>

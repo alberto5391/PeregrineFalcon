@@ -1,0 +1,45 @@
+<app-toolbar [nombre]="esEdicion ? 'Editar municipio' : 'Nuevo municipio'" color="personalizado" [mostrarMenu]="false">
+  <ion-buttons slot="start">
+    <ion-button (click)="cerrarModal()" aria-label="Cancelar">
+      <ion-icon slot="icon-only" name="close"></ion-icon>
+    </ion-button>
+  </ion-buttons>
+</app-toolbar>
+
+<ion-content class="formulario">
+  <div *ngIf="cargando" class="cargando">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Cargando municipio…</p>
+  </div>
+
+  <form *ngIf="registroForm && !cargando" [formGroup]="registroForm" (ngSubmit)="guardar()">
+    <section class="seccion">
+      <h2><ion-icon name="location-outline" aria-hidden="true"></ion-icon>Datos del municipio</h2>
+      <ion-input fill="outline" label="Nombre" labelPlacement="floating" type="text" formControlName="munnombre" maxlength="100"></ion-input>
+      <p class="error" *ngIf="getError('munnombre') as error">{{ error }}</p>
+
+      <ion-select fill="outline" label="Estado" labelPlacement="floating" formControlName="fkestado" interface="alert" [interfaceOptions]="{ header: 'Estado' }" placeholder="Selecciona el estado">
+          <ion-select-option *ngFor="let opcion of opciones['fkestado']" [value]="opcion.id">
+            {{ opcion.etiqueta }}
+          </ion-select-option>
+        </ion-select>
+      <p class="error" *ngIf="getError('fkestado') as error">{{ error }}</p>
+
+      <ion-input fill="outline" label="Clave (automática)" labelPlacement="floating" type="text" formControlName="munclave"
+        maxlength="5" [readonly]="true" class="clave" placeholder="Se genera al elegir el estado"></ion-input>
+      <p class="error" *ngIf="getError('munclave') as error">{{ error }}</p>
+
+      <div class="interruptor">
+        <ion-toggle formControlName="activo" labelPlacement="start" justify="space-between">Activo</ion-toggle>
+      </div>
+    </section>
+  </form>
+</ion-content>
+
+<ion-footer *ngIf="registroForm && !cargando" class="pie-formulario">
+  <ion-button expand="block" color="personalizado" (click)="guardar()" [disabled]="guardando">
+    <ion-spinner *ngIf="guardando" name="crescent" slot="start"></ion-spinner>
+    <ion-icon *ngIf="!guardando" name="checkmark" slot="start" aria-hidden="true"></ion-icon>
+    {{ guardando ? 'Guardando…' : (esEdicion ? 'Guardar cambios' : 'Guardar') }}
+  </ion-button>
+</ion-footer>

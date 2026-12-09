@@ -1,0 +1,66 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar color="personalizado">
+    <ion-buttons slot="start">
+      <ion-menu-button menu="portal" aria-label="Abrir mi cuenta">
+        <ion-icon slot="icon-only" name="person-circle-outline"></ion-icon>
+      </ion-menu-button>
+    </ion-buttons>
+    <ion-title>Mis envíos</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="refrescar($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <section class="cabecera">
+    <p class="saludo">Hola{{ nombre ? ', ' + nombre : '' }} 👋</p>
+    <h1>Tus envíos</h1>
+    <div class="contadores" *ngIf="perfil?.envios?.length">
+      <div><strong>{{ contar(false) }}</strong><span>En proceso</span></div>
+      <div><strong>{{ contar(true) }}</strong><span>Entregados</span></div>
+    </div>
+  </section>
+
+  <div class="cuerpo">
+    <div *ngIf="cargando && !perfil" class="ion-text-center ion-padding"><ion-spinner></ion-spinner></div>
+    <p *ngIf="mensaje" class="aviso" role="alert">{{ mensaje }}</p>
+
+    <!-- Cuenta sin registro de cliente: se le pide completarlo -->
+    <div *ngIf="perfil && !perfil.cliente && !perfil.admin" class="registro-pendiente">
+      <div class="registro-icono" aria-hidden="true"><ion-icon name="person-add-outline"></ion-icon></div>
+      <h2>Completa tu registro</h2>
+      <p>Para ver tus envíos necesitamos algunos datos más: tus apellidos y tu CURP (y RFC si necesitas factura). Solo toma un minuto.</p>
+      <ul>
+        <li><ion-icon name="checkmark-circle" aria-hidden="true"></ion-icon>Tus envíos aparecerán aquí automáticamente</li>
+        <li><ion-icon name="checkmark-circle" aria-hidden="true"></ion-icon>Rastreo con el detalle de tus paquetes</li>
+      </ul>
+      <ion-button expand="block" color="personalizado" (click)="completarRegistro()">
+        <ion-icon slot="start" name="create-outline" aria-hidden="true"></ion-icon>
+        Completar registro
+      </ion-button>
+      <ion-button expand="block" fill="clear" routerLink="/portal/rastrear">Solo quiero rastrear una guía</ion-button>
+    </div>
+    <div *ngIf="perfil && !perfil.cliente && perfil.admin" class="vacio-tarjeta">
+      <ion-icon name="shield-checkmark-outline" aria-hidden="true"></ion-icon>
+      <p>Estás viendo el portal con una cuenta de administración, que no tiene envíos propios.</p>
+    </div>
+    <div *ngIf="perfil?.cliente && !perfil?.envios?.length" class="vacio-tarjeta">
+      <ion-icon name="cube-outline" aria-hidden="true"></ion-icon>
+      <p>Todavía no tienes envíos.</p>
+    </div>
+
+    <ion-list *ngIf="perfil?.envios?.length" lines="none" class="mis-envios">
+      <ion-item *ngFor="let e of perfil!.envios; trackBy: trackEnvio" button detail="true" [routerLink]="['/portal/envios', e.numeroguia]">
+        <ion-icon slot="start" name="cube" [color]="color(e.estado_actual)" aria-hidden="true"></ion-icon>
+        <ion-label>
+          <h3>{{ e.numeroguia }}</h3>
+          <p>{{ e.categoria_paquete }} · {{ e.paquetes.length }} paquete(s)</p>
+          <p *ngIf="e.fechadeenvio">Enviado el {{ e.fechadeenvio | date:'dd/MM/yyyy' }}</p>
+        </ion-label>
+        <ion-badge slot="end" [color]="color(e.estado_actual)">{{ e.estado_actual }}</ion-badge>
+      </ion-item>
+    </ion-list>
+  </div>
+</ion-content>

@@ -1,0 +1,12 @@
+<ion-header [translucent]="true" class="cabecera-app">
+  <ion-toolbar [color]="color">
+    <ion-buttons slot="start" *ngIf="mostrarMenu">
+      <ion-menu-button menu="principal" aria-label="Abrir menú"></ion-menu-button>
+    </ion-buttons>
+    <div class="titulo-app" role="heading" aria-level="1">
+      <span class="marca" *ngIf="mostrarMenu">Peregrine Falcon</span>
+      <span class="seccion">{{ nombre }}</span>
+    </div>
+    <ng-content></ng-content>
+  </ion-toolbar>
+</ion-header>

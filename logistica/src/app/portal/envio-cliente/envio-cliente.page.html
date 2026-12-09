@@ -1,0 +1,20 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar color="personalizado">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/portal/envios" text="" aria-label="Volver a mis envíos"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ guia }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="refrescar($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="cuerpo">
+    <div *ngIf="cargando && !rastreo" class="ion-text-center ion-padding"><ion-spinner></ion-spinner></div>
+    <p *ngIf="mensaje" class="aviso" role="alert">{{ mensaje }}</p>
+    <app-rastreo-resultado *ngIf="rastreo" [rastreo]="rastreo"></app-rastreo-resultado>
+  </div>
+</ion-content>

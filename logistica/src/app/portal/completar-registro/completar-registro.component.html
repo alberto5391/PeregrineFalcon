@@ -1,0 +1,69 @@
+<ion-header>
+  <ion-toolbar color="personalizado">
+    <ion-buttons slot="start">
+      <ion-button (click)="cerrar()" aria-label="Cerrar">
+        <ion-icon slot="icon-only" name="close"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>{{ esEdicion ? 'Editar mis datos' : 'Completa tu registro' }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+    <p class="intro" *ngIf="!esEdicion">
+      Con estos datos te damos de alta como cliente. Así podremos ligar tus envíos, teléfonos y direcciones a tu cuenta.
+    </p>
+
+    <section class="seccion">
+      <h2><ion-icon name="person-outline" aria-hidden="true"></ion-icon>Datos personales</h2>
+
+      <ion-input fill="outline" label="Nombre(s)" labelPlacement="floating" formControlName="clinombre"
+        maxlength="100" autocomplete="given-name"></ion-input>
+      <p class="error" *ngIf="invalido('clinombre')">Escribe tu nombre.</p>
+
+      <div class="dos-columnas">
+        <div>
+          <ion-input fill="outline" label="Apellido paterno" labelPlacement="floating" formControlName="cliapepat"
+            maxlength="50" autocomplete="family-name"></ion-input>
+          <p class="error" *ngIf="invalido('cliapepat')">Escribe tu apellido paterno.</p>
+        </div>
+        <div>
+          <ion-input fill="outline" label="Apellido materno" labelPlacement="floating" formControlName="cliapemat"
+            maxlength="50"></ion-input>
+          <p class="error" *ngIf="invalido('cliapemat')">Escribe tu apellido materno.</p>
+        </div>
+      </div>
+
+      <ion-input fill="outline" label="Correo" labelPlacement="floating" [value]="correo" [readonly]="true"></ion-input>
+      <p class="ayuda">Es el correo de tu cuenta; no se puede cambiar aquí.</p>
+    </section>
+
+    <section class="seccion">
+      <h2><ion-icon name="id-card-outline" aria-hidden="true"></ion-icon>Identificación</h2>
+
+      <ion-input fill="outline" label="CURP" labelPlacement="floating" formControlName="clicurp" maxlength="18"
+        class="mono" autocapitalize="characters" (ionInput)="mayusculas('clicurp', $event)"></ion-input>
+      <p class="error" *ngIf="invalido('clicurp')">Escribe una CURP válida de 18 caracteres.</p>
+      <p class="ayuda" *ngIf="!invalido('clicurp')">18 caracteres, por ejemplo: GOSA920812MMCSNN04.</p>
+
+      <ion-input fill="outline" label="RFC (opcional)" labelPlacement="floating" formControlName="clirfc" maxlength="13"
+        class="mono" autocapitalize="characters" (ionInput)="mayusculas('clirfc', $event)"></ion-input>
+      <p class="error" *ngIf="invalido('clirfc')">El RFC debe tener 12 o 13 caracteres válidos.</p>
+      <p class="ayuda" *ngIf="!invalido('clirfc')">Solo si necesitas factura. Persona física: 13 caracteres.</p>
+    </section>
+
+    <div *ngIf="mensaje" class="aviso-error" role="alert">
+      <ion-icon name="alert-circle" aria-hidden="true"></ion-icon>
+      <span>{{ mensaje }}</span>
+    </div>
+  </form>
+</ion-content>
+
+<ion-footer class="pie-formulario">
+  <ion-button expand="block" color="personalizado" (click)="guardar()" [disabled]="enviando">
+    <ion-spinner *ngIf="enviando" name="crescent" slot="start"></ion-spinner>
+    <ion-icon *ngIf="!enviando" name="checkmark" slot="start" aria-hidden="true"></ion-icon>
+    {{ enviando ? 'Guardando…' : (esEdicion ? 'Guardar cambios' : 'Completar registro') }}
+  </ion-button>
+</ion-footer>

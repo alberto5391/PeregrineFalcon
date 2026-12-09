@@ -1,0 +1,88 @@
+<app-toolbar [nombre]="titulo" color="personalizado">
+  <ion-buttons slot="end">
+    <ion-button (click)="cerrarSesion()" aria-label="Cerrar sesión"><ion-icon slot="icon-only" name="log-out-outline"></ion-icon></ion-button>
+  </ion-buttons>
+</app-toolbar>
+
+<ion-content>
+  <div class="barra-filtros">
+    <ion-searchbar [value]="busqueda" [debounce]="300" (ionInput)="handleInput($event)"
+      placeholder="Tipo, gravedad, estado…" aria-label="Buscar incidencias"></ion-searchbar>
+
+    <ion-segment [scrollable]="true" [value]="grupoActual" (ionChange)="cambiarGrupo($event)" aria-label="Filtrar">
+      <ion-segment-button *ngFor="let grupo of grupos" [value]="grupo.clave" layout="icon-start">
+        <ion-icon [name]="grupo.icono" aria-hidden="true"></ion-icon>
+        <ion-label>{{ grupo.texto }}</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+  </div>
+
+  <div class="contenedor">
+    <p class="contador" *ngIf="!cargando && total > 0">{{ total }} incidencia(s)</p>
+
+    <div *ngIf="cargando" class="cargando">
+      <ion-spinner name="crescent"></ion-spinner>
+    </div>
+
+    <div *ngIf="!cargando && total === 0" class="vacio">
+      <ion-icon name="warning-outline" aria-hidden="true"></ion-icon>
+      <h2>Sin registros</h2>
+      <p>{{ busqueda || grupoActual !== 'todos' ? 'No hay resultados con ese filtro.' : 'Registra el primero con el botón +.' }}</p>
+    </div>
+
+    <ion-card *ngFor="let item of incidencias" class="tarjeta" [ngClass]="'borde-' + (ap.colorIncidencia(item.estado_incidencia))">
+      <div class="contenido" role="link" tabindex="0" [routerLink]="['/tabs/incidencias-view', item.idincidencia]"
+        [attr.aria-label]="'Ver detalle #' + item.idincidencia">
+        <div class="encabezado">
+          <div class="miniatura"><ion-icon [name]="ap.iconoIncidencia(item.tipo_incidencia)" aria-hidden="true"></ion-icon></div>
+          <div class="principal">
+            <span class="titulo">{{ item.tipo_incidencia }}</span>
+            <span class="subtitulo"><ion-icon name="document-text-outline" aria-hidden="true"></ion-icon>{{ item.fkenvio?.numeroguia ?? 'Sin envío' }}</span>
+          </div>
+          <ion-badge [color]="ap.colorIncidencia(item.estado_incidencia)">{{ item.estado_incidencia }}</ion-badge>
+        </div>
+
+        <div class="datos">
+          <span><span class="punto" [ngClass]="'c-' + ap.colorGravedad(item.nivel_gravedad)" aria-hidden="true"></span>Gravedad {{ item.nivel_gravedad | lowercase }}</span>
+          <span><ion-icon name="calendar-outline" aria-hidden="true"></ion-icon>{{ item.fechareporte | date:'dd MMM yyyy' }}</span>
+          <span *ngIf="item.fkvehiculo"><ion-icon name="car-outline" aria-hidden="true"></ion-icon>{{ item.fkvehiculo?.placa }}</span>
+          <span *ngIf="item.fkchofer"><ion-icon name="person-outline" aria-hidden="true"></ion-icon>{{ item.fkchofer?.nombrechofer }} {{ item.fkchofer?.apellidopat }}</span>
+        </div>
+
+        <p class="descripcion" *ngIf="item.descripcion">{{ item.descripcion }}</p>
+      </div>
+
+      <div class="pie">
+        <span class="nota">Incidencia #{{ item.idincidencia }}</span>
+        <div class="acciones">
+          <ion-button fill="clear" size="small" [routerLink]="['/tabs/incidencias-view', item.idincidencia]" aria-label="Ver detalle">
+            <ion-icon slot="icon-only" name="eye-outline"></ion-icon>
+          </ion-button>
+          <ion-button fill="clear" size="small" color="warning" (click)="editarIncidencia(item.idincidencia)" aria-label="Editar incidencia">
+            <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+          </ion-button>
+          <ion-button fill="clear" size="small" color="tertiary" [routerLink]="['/incidencia-imagen', item.idincidencia]" aria-label="Evidencia de la incidencia">
+            <ion-icon slot="icon-only" name="image-outline"></ion-icon>
+          </ion-button>
+          <ion-button fill="clear" size="small" color="danger" (click)="confirmarEliminar(item.idincidencia, '#' + item.idincidencia + ' ' + item.tipo_incidencia)" aria-label="Eliminar incidencia">
+            <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+          </ion-button>
+        </div>
+      </div>
+    </ion-card>
+
+    <app-paginacion
+      [total]="total"
+      [porPagina]="porPagina"
+      [paginaActual]="paginaActual"
+      [maxPaginasVisibles]="5"
+      (paginaCambio)="cambiarPagina($event)">
+    </app-paginacion>
+  </div>
+
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button color="personalizado" (click)="nuevaIncidencia()" aria-label="Nueva incidencia">
+      <ion-icon name="add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

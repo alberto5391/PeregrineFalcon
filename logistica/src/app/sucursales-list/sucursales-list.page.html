@@ -1,0 +1,84 @@
+<app-toolbar [nombre]="titulo" color="personalizado">
+  <ion-buttons slot="end">
+    <ion-button (click)="cerrarSesion()" aria-label="Cerrar sesión"><ion-icon slot="icon-only" name="log-out-outline"></ion-icon></ion-button>
+  </ion-buttons>
+</app-toolbar>
+
+<ion-content>
+  <div class="barra-filtros">
+    <ion-searchbar [value]="busqueda" [debounce]="300" (ionInput)="handleInput($event)"
+      placeholder="Nombre, tipo, dirección…" aria-label="Buscar sucursales"></ion-searchbar>
+
+    <ion-segment [scrollable]="true" [value]="grupoActual" (ionChange)="cambiarGrupo($event)" aria-label="Filtrar">
+      <ion-segment-button *ngFor="let grupo of grupos" [value]="grupo.clave" layout="icon-start">
+        <ion-icon [name]="grupo.icono" aria-hidden="true"></ion-icon>
+        <ion-label>{{ grupo.texto }}</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+  </div>
+
+  <div class="contenedor">
+    <p class="contador" *ngIf="!cargando && total > 0">{{ total }} sucursal(es)</p>
+
+    <div *ngIf="cargando" class="cargando">
+      <ion-spinner name="crescent"></ion-spinner>
+    </div>
+
+    <div *ngIf="!cargando && total === 0" class="vacio">
+      <ion-icon name="business-outline" aria-hidden="true"></ion-icon>
+      <h2>Sin registros</h2>
+      <p>{{ busqueda || grupoActual !== 'todos' ? 'No hay resultados con ese filtro.' : 'Registra el primero con el botón +.' }}</p>
+    </div>
+
+    <ion-card *ngFor="let item of sucursales" class="tarjeta" [ngClass]="'borde-' + (item.activo ? 'primary' : 'medium')">
+      <div class="contenido" role="link" tabindex="0" [routerLink]="['/tabs/sucursales-view', item.idsucursal]"
+        [attr.aria-label]="'Ver detalle #' + item.idsucursal">
+        <div class="encabezado">
+          <div class="miniatura"><ion-icon [name]="ap.iconoSucursal(item.tipo_sucursal)" aria-hidden="true"></ion-icon></div>
+          <div class="principal">
+            <span class="titulo">{{ item.nombresucursal }}</span>
+            <span class="subtitulo"><ion-icon name="location-outline" aria-hidden="true"></ion-icon>{{ item.fkmun?.munnombre }}<ng-container *ngIf="item.fkmun?.fkestado">, {{ item.fkmun.fkestado.estadonombre }}</ng-container></span>
+          </div>
+          <ion-badge [color]="item.activo ? 'medium' : 'dark'">{{ item.activo ? item.tipo_sucursal : 'Inactiva' }}</ion-badge>
+        </div>
+
+        <div class="datos">
+          <span *ngIf="item.telefono"><ion-icon name="call-outline" aria-hidden="true"></ion-icon>{{ ap.formatoTelefono(item.telefono) }}</span>
+          <span><ion-icon name="navigate-outline" aria-hidden="true"></ion-icon>{{ item.direcciontexto }}</span>
+        </div>
+      </div>
+
+      <div class="pie">
+        <span class="nota">Sucursal #{{ item.idsucursal }}</span>
+        <div class="acciones">
+          <ion-button fill="clear" size="small" [routerLink]="['/tabs/sucursales-view', item.idsucursal]" aria-label="Ver detalle">
+            <ion-icon slot="icon-only" name="eye-outline"></ion-icon>
+          </ion-button>
+          <ion-button fill="clear" size="small" color="success" *ngIf="item.telefono" [href]="'tel:' + item.telefono" aria-label="Llamar">
+            <ion-icon slot="icon-only" name="call-outline"></ion-icon>
+          </ion-button>
+          <ion-button fill="clear" size="small" color="warning" (click)="editarSucursal(item.idsucursal)" aria-label="Editar sucursal">
+            <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+          </ion-button>
+          <ion-button fill="clear" size="small" color="danger" (click)="confirmarEliminar(item.idsucursal, item.nombresucursal)" aria-label="Eliminar sucursal">
+            <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+          </ion-button>
+        </div>
+      </div>
+    </ion-card>
+
+    <app-paginacion
+      [total]="total"
+      [porPagina]="porPagina"
+      [paginaActual]="paginaActual"
+      [maxPaginasVisibles]="5"
+      (paginaCambio)="cambiarPagina($event)">
+    </app-paginacion>
+  </div>
+
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button color="personalizado" (click)="nuevaSucursal()" aria-label="Nueva sucursal">
+      <ion-icon name="add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

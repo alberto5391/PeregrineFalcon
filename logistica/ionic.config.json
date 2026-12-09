@@ -1,0 +1,7 @@
+{
+  "name": "logistica",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular"
+}

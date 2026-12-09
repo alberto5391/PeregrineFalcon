@@ -1,0 +1,11 @@
+// Formulario: usa los estilos compartidos.
+@use '../formularios-comun';
+
+// Fila de vehículo asignado: selector + botón quitar.
+.fila-vehiculo {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  ion-select { flex: 1; min-width: 0; }
+  ion-button { margin-top: 6px; }
+}

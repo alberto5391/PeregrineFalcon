@@ -1,0 +1,200 @@
+<app-toolbar [nombre]="esEdicion ? 'Editar envío' : 'Nuevo envío'" color="personalizado" [mostrarMenu]="false">
+  <ion-buttons slot="start">
+    <ion-button (click)="cerrarModal()" aria-label="Cancelar">
+      <ion-icon slot="icon-only" name="close"></ion-icon>
+    </ion-button>
+  </ion-buttons>
+</app-toolbar>
+
+<ion-content class="formulario">
+  <div *ngIf="cargando" class="cargando">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Cargando envío…</p>
+  </div>
+
+  <form *ngIf="registroForm && !cargando" [formGroup]="registroForm" (ngSubmit)="guardar()" id="form-envio">
+
+    <!-- 1. Identificación -->
+    <section class="seccion">
+      <h2><ion-icon name="document-text-outline" aria-hidden="true"></ion-icon>Datos del envío</h2>
+
+      <!-- La guía se genera sola (aleatoria y única) y no se edita a mano -->
+      <ion-input fill="outline" label="Número de guía" labelPlacement="stacked" type="text"
+        formControlName="numeroguia" [readonly]="true" class="guia"
+        [placeholder]="generandoGuia ? 'Generando…' : 'Sin guía'">
+        <ion-button *ngIf="!esEdicion" slot="end" fill="clear" type="button" (click)="nuevaGuia()"
+          [disabled]="generandoGuia || guardando" aria-label="Generar otro número de guía">
+          <ion-icon slot="icon-only" name="refresh-outline" aria-hidden="true"></ion-icon>
+        </ion-button>
+      </ion-input>
+      <p class="error" *ngIf="getError('numeroguia') as error">{{ error }}</p>
+
+      <ion-select fill="outline" label="Estado actual" labelPlacement="floating" formControlName="estado_actual" interface="popover">
+        <ion-select-option *ngFor="let estado of estados" [value]="estado">{{ estado }}</ion-select-option>
+      </ion-select>
+      <p class="error" *ngIf="getError('estado_actual') as error">{{ error }}</p>
+      <p class="ayuda"><ion-icon name="information-circle-outline" aria-hidden="true"></ion-icon>Si cambias el estado se registra en el historial de rastreo.</p>
+    </section>
+
+    <!-- 2. Cliente y direcciones -->
+    <section class="seccion">
+      <h2><ion-icon name="person-outline" aria-hidden="true"></ion-icon>Cliente y direcciones</h2>
+
+      <ion-select fill="outline" label="Cliente" labelPlacement="floating" formControlName="fkcliente"
+        interface="alert" [interfaceOptions]="{ header: 'Cliente' }" placeholder="Selecciona un cliente">
+        <ion-select-option *ngFor="let opcion of opciones['fkcliente']" [value]="opcion.id">{{ opcion.etiqueta }}</ion-select-option>
+      </ion-select>
+      <p class="error" *ngIf="getError('fkcliente') as error">{{ error }}</p>
+
+      <div class="ruta">
+        <div class="ruta-linea" aria-hidden="true">
+          <span class="ruta-punto origen"></span><span class="ruta-trazo"></span><span class="ruta-punto destino"></span>
+        </div>
+        <div class="ruta-campos">
+          <ion-select fill="outline" label="Origen" labelPlacement="floating" formControlName="fkdireccionorigen"
+            interface="alert" [interfaceOptions]="{ header: 'Dirección de origen' }" placeholder="¿De dónde sale?">
+            <ion-select-option *ngFor="let opcion of opciones['fkdireccionorigen']" [value]="opcion.id">{{ opcion.etiqueta }}</ion-select-option>
+          </ion-select>
+          <p class="error" *ngIf="getError('fkdireccionorigen') as error">{{ error }}</p>
+
+          <ion-select fill="outline" label="Destino" labelPlacement="floating" formControlName="fkdirecciondestino"
+            interface="alert" [interfaceOptions]="{ header: 'Dirección de destino' }" placeholder="¿A dónde va?">
+            <ion-select-option *ngFor="let opcion of opciones['fkdirecciondestino']" [value]="opcion.id">{{ opcion.etiqueta }}</ion-select-option>
+          </ion-select>
+          <p class="error" *ngIf="getError('fkdirecciondestino') as error">{{ error }}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Contenido -->
+    <section class="seccion">
+      <h2><ion-icon name="pricetag-outline" aria-hidden="true"></ion-icon>Contenido</h2>
+
+      <ion-select fill="outline" label="Categoría del paquete" labelPlacement="floating" formControlName="categoria_paquete"
+        interface="alert" [interfaceOptions]="{ header: 'Categoría del paquete' }" placeholder="Selecciona una categoría">
+        <ion-select-option *ngFor="let c of categorias" [value]="c">{{ c }}</ion-select-option>
+      </ion-select>
+      <p class="error" *ngIf="getError('categoria_paquete') as error">{{ error }}</p>
+
+      <ion-select fill="outline" label="Tipo de cuidado" labelPlacement="floating" formControlName="tipo_cuidado"
+        interface="alert" [interfaceOptions]="{ header: 'Tipo de cuidado' }" placeholder="Selecciona el cuidado">
+        <ion-select-option *ngFor="let t of cuidados" [value]="t">{{ t }}</ion-select-option>
+      </ion-select>
+      <p class="error" *ngIf="getError('tipo_cuidado') as error">{{ error }}</p>
+    </section>
+
+    <!-- 4. Asignación -->
+    <section class="seccion">
+      <h2><ion-icon name="car-sport-outline" aria-hidden="true"></ion-icon>Asignación</h2>
+      <div class="dos-columnas">
+        <ion-select fill="outline" label="Vehículo" labelPlacement="floating" formControlName="fkvehiculo" interface="popover">
+          <ion-select-option [value]="null">Sin asignar</ion-select-option>
+          <ion-select-option *ngFor="let opcion of opciones['fkvehiculo']" [value]="opcion.id">{{ opcion.etiqueta }}</ion-select-option>
+        </ion-select>
+
+        <ion-select fill="outline" label="Chofer" labelPlacement="floating" formControlName="fkchofer" interface="popover">
+          <ion-select-option [value]="null">Sin asignar</ion-select-option>
+          <ion-select-option *ngFor="let opcion of opciones['fkchofer']" [value]="opcion.id">{{ opcion.etiqueta }}</ion-select-option>
+        </ion-select>
+      </div>
+    </section>
+
+    <!-- 5. Costo y entrega -->
+    <section class="seccion">
+      <h2><ion-icon name="cash-outline" aria-hidden="true"></ion-icon>Costo y entrega</h2>
+      <div class="dos-columnas">
+        <div>
+          <ion-input fill="outline" label="Costo de envío" labelPlacement="floating" type="number"
+            formControlName="costoenvio" min="0" step="0.01" inputmode="decimal">
+            <span slot="start" class="unidad">$</span>
+            <span slot="end" class="unidad">MXN</span>
+          </ion-input>
+          <p class="error" *ngIf="getError('costoenvio') as error">{{ error }}</p>
+        </div>
+
+        <ion-input fill="outline" label="Fecha de entrega" labelPlacement="stacked" type="datetime-local"
+          formControlName="fechadeentrega"></ion-input>
+      </div>
+      <p class="ayuda"><ion-icon name="information-circle-outline" aria-hidden="true"></ion-icon>Si el estado es "Entregado" y no pones fecha, se usa la de hoy.</p>
+    </section>
+
+    <!-- 6. Paquetes -->
+    <section class="seccion">
+      <div class="seccion-titulo">
+        <h2><ion-icon name="cube-outline" aria-hidden="true"></ion-icon>Paquetes</h2>
+        <span class="chip-total">{{ paquetesFA.length }}</span>
+      </div>
+
+      <div formArrayName="paquetes">
+        <div class="paquete" *ngFor="let fila of paquetesFA.controls; let i = index" [formGroupName]="i">
+          <div class="paquete-cabecera">
+            <strong>Paquete {{ i + 1 }}</strong>
+            <span class="volumen">{{ volumenFila(i) }} m³</span>
+            <ion-button fill="clear" color="danger" size="small" type="button" [attr.aria-label]="'Quitar paquete ' + (i + 1)" (click)="quitarPaquete(i)">
+              <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+            </ion-button>
+          </div>
+
+          <ion-input fill="outline" label="Código de barras" labelPlacement="floating" formControlName="codigobarras" maxlength="50"></ion-input>
+
+          <div class="medidas">
+            <ion-input fill="outline" label="Largo" labelPlacement="floating" type="number" min="0.01" step="0.01" inputmode="decimal" formControlName="largocm">
+              <span slot="end" class="unidad">cm</span>
+            </ion-input>
+            <ion-input fill="outline" label="Ancho" labelPlacement="floating" type="number" min="0.01" step="0.01" inputmode="decimal" formControlName="anchocm">
+              <span slot="end" class="unidad">cm</span>
+            </ion-input>
+            <ion-input fill="outline" label="Alto" labelPlacement="floating" type="number" min="0.01" step="0.01" inputmode="decimal" formControlName="altocm">
+              <span slot="end" class="unidad">cm</span>
+            </ion-input>
+            <ion-input fill="outline" label="Peso" labelPlacement="floating" type="number" min="0.01" step="0.01" inputmode="decimal" formControlName="pesokg">
+              <span slot="end" class="unidad">kg</span>
+            </ion-input>
+          </div>
+
+          <ion-textarea fill="outline" label="Descripción" labelPlacement="floating" formControlName="descripcion" maxlength="200" [autoGrow]="true"></ion-textarea>
+
+          <p class="error" *ngIf="errorPaquete(i, 'largocm') || errorPaquete(i, 'anchocm') || errorPaquete(i, 'altocm') || errorPaquete(i, 'pesokg')">
+            Medidas y peso son obligatorios, mayores que cero y con hasta dos decimales.
+          </p>
+        </div>
+      </div>
+
+      <button type="button" class="agregar" (click)="agregarPaquete()">
+        <ion-icon name="add-circle-outline" aria-hidden="true"></ion-icon>Agregar paquete
+      </button>
+      <p class="error" *ngIf="mensajePaquetes" role="status">{{ mensajePaquetes }}</p>
+
+      <div class="totales" *ngIf="paquetesFA.length">
+        <div><span>Paquetes</span><strong>{{ paquetesFA.length }}</strong></div>
+        <div><span>Peso total</span><strong>{{ pesoTotalTexto }} kg</strong></div>
+        <div><span>Volumen</span><strong>{{ volumenTotalTexto }} m³</strong></div>
+      </div>
+    </section>
+
+    <!-- 7. Comprobante -->
+    <section class="seccion">
+      <h2><ion-icon name="image-outline" aria-hidden="true"></ion-icon>Comprobante de entrega <small>(opcional)</small></h2>
+
+      <label class="zona-imagen" for="imagen-registro" [class.con-imagen]="imagenUrl">
+        <img *ngIf="imagenUrl" [src]="imagenUrl" alt="Vista previa del comprobante de entrega">
+        <ng-container *ngIf="!imagenUrl">
+          <ion-icon name="cloud-upload-outline" aria-hidden="true"></ion-icon>
+          <span>Toca para elegir una imagen</span>
+        </ng-container>
+      </label>
+      <input id="imagen-registro" class="oculto" type="file" accept="image/*" (change)="onImagenSeleccionada($event)" [disabled]="guardando">
+      <p class="ayuda" *ngIf="imagenUrl">Toca la imagen para cambiarla.</p>
+      <p class="ayuda" *ngIf="esEdicion && !imagenUrl">Si no eliges una imagen, se conserva la actual.</p>
+      <p class="error" *ngIf="mensajeImagen" role="status">{{ mensajeImagen }}</p>
+    </section>
+  </form>
+</ion-content>
+
+<ion-footer *ngIf="registroForm && !cargando" class="pie-formulario">
+  <ion-button expand="block" color="personalizado" (click)="guardar()" [disabled]="guardando">
+    <ion-spinner *ngIf="guardando" name="crescent" slot="start"></ion-spinner>
+    <ion-icon *ngIf="!guardando" name="checkmark" slot="start" aria-hidden="true"></ion-icon>
+    {{ guardando ? 'Guardando…' : (esEdicion ? 'Guardar cambios' : 'Registrar envío') }}
+  </ion-button>
+</ion-footer>

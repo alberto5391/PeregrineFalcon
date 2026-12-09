@@ -1,0 +1,78 @@
+<app-toolbar nombre="Mi perfil" color="personalizado">
+  <ion-buttons slot="end">
+    <ion-button aria-label="Actualizar perfil" (click)="cargar()" [disabled]="cargando">
+      <ion-icon slot="icon-only" name="refresh-outline"></ion-icon>
+    </ion-button>
+  </ion-buttons>
+</app-toolbar>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="cargar($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <!-- Cabecera: continúa la barra superior -->
+  <header class="cabecera">
+    <button type="button" class="avatar" (click)="opcionesFoto()" [disabled]="!perfil || subiendo"
+      [attr.aria-label]="avatarUrl ? 'Cambiar o quitar foto de perfil' : 'Subir foto de perfil'">
+      <img *ngIf="avatarUrl; else sinFoto" [src]="avatarUrl" alt="" />
+      <ng-template #sinFoto><span aria-hidden="true">{{ perfil ? iniciales : '' }}</span></ng-template>
+      <span class="subiendo" *ngIf="subiendo"><ion-spinner name="crescent"></ion-spinner></span>
+      <span class="camara" aria-hidden="true"><ion-icon name="camera"></ion-icon></span>
+    </button>
+    <input #selectorFoto type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="oculto"
+      tabindex="-1" aria-hidden="true" (change)="fotoElegida($event)" />
+    <ng-container *ngIf="perfil">
+      <h1>{{ nombre }}</h1>
+      <p class="correo">{{ perfil.email }}</p>
+      <div class="insignias">
+        <span class="insignia"><ion-icon name="shield-checkmark-outline" aria-hidden="true"></ion-icon>{{ rol }}</span>
+        <span class="insignia" [ngClass]="'c-' + estado.color"><span class="punto" aria-hidden="true"></span>{{ estado.texto }}</span>
+      </div>
+    </ng-container>
+    <ion-skeleton-text *ngIf="cargando && !perfil" [animated]="true" class="esqueleto"></ion-skeleton-text>
+  </header>
+
+  <div class="cuerpo">
+    <div *ngIf="mensaje" class="error" role="alert">
+      <ion-icon name="cloud-offline-outline" aria-hidden="true"></ion-icon>
+      <span>{{ mensaje }}</span>
+      <ion-button size="small" fill="clear" (click)="cargar()">Reintentar</ion-button>
+    </div>
+
+    <ng-container *ngIf="perfil">
+      <section class="bloque">
+        <h2><ion-icon name="person-outline" aria-hidden="true"></ion-icon>Datos personales</h2>
+        <dl>
+          <div><dt>Nombre</dt><dd>{{ perfil.first_name || '—' }}</dd></div>
+          <div><dt>Apellido</dt><dd>{{ perfil.last_name || '—' }}</dd></div>
+          <div class="completo"><dt>Correo</dt><dd>{{ perfil.email }}</dd></div>
+          <div><dt>Puesto</dt><dd [class.vacio]="!perfil.title">{{ perfil.title || 'Sin especificar' }}</dd></div>
+          <div><dt>Ubicación</dt><dd [class.vacio]="!perfil.location">{{ perfil.location || 'Sin especificar' }}</dd></div>
+          <div class="completo" *ngIf="perfil.description"><dt>Acerca de</dt><dd>{{ perfil.description }}</dd></div>
+        </dl>
+        <div class="etiquetas" *ngIf="perfil.tags?.length">
+          <span *ngFor="let t of perfil.tags">{{ t }}</span>
+        </div>
+      </section>
+
+      <section class="bloque">
+        <h2><ion-icon name="key-outline" aria-hidden="true"></ion-icon>Cuenta</h2>
+        <dl>
+          <div><dt>Rol</dt><dd>{{ rol }}</dd></div>
+          <div><dt>Estado</dt><dd><span class="punto" [ngClass]="'c-' + estado.color" aria-hidden="true"></span>{{ estado.texto }}</dd></div>
+          <div><dt>Último acceso</dt><dd>{{ perfil.last_access ? (perfil.last_access | date:'d MMM y, HH:mm') : '—' }}</dd></div>
+          <div><dt>Inicio de sesión</dt><dd>{{ acceso }}</dd></div>
+          <div><dt>Idioma</dt><dd>{{ idioma }}</dd></div>
+          <div><dt>Avisos por correo</dt><dd>{{ perfil.email_notifications ? 'Activados' : 'Desactivados' }}</dd></div>
+          <div class="completo"><dt>ID de usuario</dt><dd class="mono">{{ perfil.id }}</dd></div>
+        </dl>
+      </section>
+
+      <ion-button expand="block" fill="outline" color="danger" class="salir" (click)="cerrarSesion()">
+        <ion-icon slot="start" name="log-out-outline" aria-hidden="true"></ion-icon>
+        Cerrar sesión
+      </ion-button>
+    </ng-container>
+  </div>
+</ion-content>

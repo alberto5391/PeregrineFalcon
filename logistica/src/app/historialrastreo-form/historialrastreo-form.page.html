@@ -1,0 +1,57 @@
+<app-toolbar [nombre]="esEdicion ? 'Editar evento de rastreo' : 'Nuevo evento de rastreo'" color="personalizado" [mostrarMenu]="false">
+  <ion-buttons slot="start">
+    <ion-button (click)="cerrarModal()" aria-label="Cancelar">
+      <ion-icon slot="icon-only" name="close"></ion-icon>
+    </ion-button>
+  </ion-buttons>
+</app-toolbar>
+
+<ion-content class="formulario">
+  <div *ngIf="cargando" class="cargando">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Cargando evento de rastreo…</p>
+  </div>
+
+  <form *ngIf="registroForm && !cargando" [formGroup]="registroForm" (ngSubmit)="guardar()">
+    <section class="seccion">
+      <h2><ion-icon name="locate-outline" aria-hidden="true"></ion-icon>Evento de rastreo</h2>
+      <ion-select fill="outline" label="Envío" labelPlacement="floating" formControlName="fkenvio" interface="popover" placeholder="Selecciona una opción">
+          <ion-select-option *ngFor="let opcion of opciones['fkenvio']" [value]="opcion.id">
+            {{ opcion.etiqueta }}
+          </ion-select-option>
+        </ion-select>
+      <p class="error" *ngIf="getError('fkenvio') as error">{{ error }}</p>
+
+      <ion-select fill="outline" label="Estado" labelPlacement="floating" formControlName="estado" interface="popover" placeholder="Selecciona el estado">
+          <ion-select-option *ngFor="let estado of estados" [value]="estado">{{ estado }}</ion-select-option>
+        </ion-select>
+      <p class="error" *ngIf="getError('estado') as error">{{ error }}</p>
+
+      <ion-select fill="outline" label="Sucursal (opcional)" labelPlacement="floating" formControlName="fksucursal" interface="popover" placeholder="Fuera de sucursal">
+          <ion-select-option [value]="null">Fuera de sucursal</ion-select-option>
+          <ion-select-option *ngFor="let opcion of opciones['fksucursal']" [value]="opcion.id">
+            {{ opcion.etiqueta }}
+          </ion-select-option>
+        </ion-select>
+
+      <ion-input fill="outline" label="Ubicación" labelPlacement="floating" type="text" formControlName="ubicacion" maxlength="150" placeholder="Ej. Carretera Federal 45 km 120"></ion-input>
+      <p class="error" *ngIf="getError('ubicacion') as error">{{ error }}</p>
+      <p class="error" *ngIf="errorLugar as error">{{ error }}</p>
+
+      <ion-input fill="outline" label="Fecha y hora del evento" labelPlacement="stacked" type="datetime-local" formControlName="fechaevento"></ion-input>
+      <p class="error" *ngIf="getError('fechaevento') as error">{{ error }}</p>
+
+      <ion-textarea fill="outline" label="Comentarios" labelPlacement="floating" formControlName="comentarios" autoGrow="true"></ion-textarea>
+    </section>
+
+    <p class="ayuda"><ion-icon name="information-circle-outline" aria-hidden="true"></ion-icon>El estado del envío se actualiza automáticamente con el evento más reciente.</p>
+  </form>
+</ion-content>
+
+<ion-footer *ngIf="registroForm && !cargando" class="pie-formulario">
+  <ion-button expand="block" color="personalizado" (click)="guardar()" [disabled]="guardando">
+    <ion-spinner *ngIf="guardando" name="crescent" slot="start"></ion-spinner>
+    <ion-icon *ngIf="!guardando" name="checkmark" slot="start" aria-hidden="true"></ion-icon>
+    {{ guardando ? 'Guardando…' : (esEdicion ? 'Guardar cambios' : 'Guardar') }}
+  </ion-button>
+</ion-footer>

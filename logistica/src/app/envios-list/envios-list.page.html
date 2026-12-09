@@ -1,0 +1,90 @@
+<app-toolbar [nombre]="titulo" color="personalizado">
+  <ion-buttons slot="end">
+    <ion-button (click)="cerrarSesion()" aria-label="Cerrar sesión"><ion-icon slot="icon-only" name="log-out-outline"></ion-icon></ion-button>
+  </ion-buttons>
+</app-toolbar>
+
+<ion-content>
+  <div class="barra-filtros">
+    <ion-searchbar [value]="busqueda" [debounce]="300" (ionInput)="handleInput($event)"
+      placeholder="Guía, cliente, categoría…" aria-label="Buscar envíos"></ion-searchbar>
+
+    <ion-segment [scrollable]="true" [value]="grupoActual" (ionChange)="cambiarGrupo($event)" aria-label="Filtrar por estado">
+      <ion-segment-button *ngFor="let grupo of grupos" [value]="grupo.clave" layout="icon-start">
+        <ion-icon [name]="grupo.icono" aria-hidden="true"></ion-icon>
+        <ion-label>{{ grupo.texto }}</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+  </div>
+
+  <div class="contenedor">
+    <p class="contador" *ngIf="!cargando && total > 0">{{ total }} envío(s)</p>
+
+    <div *ngIf="cargando" class="cargando">
+      <ion-spinner name="crescent"></ion-spinner>
+    </div>
+
+    <div *ngIf="!cargando && total === 0" class="vacio">
+      <ion-icon name="file-tray-outline" aria-hidden="true"></ion-icon>
+      <h2>Sin envíos</h2>
+      <p>{{ busqueda || grupoActual !== 'todos' ? 'No hay envíos con ese filtro.' : 'Registra el primero con el botón +.' }}</p>
+    </div>
+
+    <ion-card *ngFor="let envio of envios" class="tarjeta" [ngClass]="'borde-' + colorEstado(envio.estado_actual)">
+      <div class="contenido" role="link" tabindex="0" [routerLink]="['/tabs/envio-detalle', envio.idenvio]"
+        [attr.aria-label]="'Ver detalle de ' + envio.numeroguia">
+        <div class="encabezado">
+          <div class="principal">
+            <span class="titulo">{{ envio.numeroguia }}</span>
+            <span class="subtitulo">
+              <ion-icon name="person-outline" aria-hidden="true"></ion-icon>{{ nombreCliente(envio) }}
+            </span>
+          </div>
+          <ion-badge [color]="colorEstado(envio.estado_actual)">{{ envio.estado_actual }}</ion-badge>
+        </div>
+
+        <div class="datos">
+          <span><ion-icon name="pricetag-outline" aria-hidden="true"></ion-icon>{{ envio.categoria_paquete }}</span>
+          <span><ion-icon name="shield-checkmark-outline" aria-hidden="true"></ion-icon>{{ envio.tipo_cuidado }}</span>
+          <span>
+            <ion-icon name="cube-outline" aria-hidden="true"></ion-icon>
+            {{ envio.paquetes?.length ?? 0 }} paquete(s) · {{ decimales(pesoTotal(envio.paquetes ?? [])) }} kg
+          </span>
+          <span><ion-icon name="calendar-outline" aria-hidden="true"></ion-icon>{{ envio.fechadeenvio | date:'dd MMM yyyy' }}</span>
+        </div>
+      </div>
+
+      <div class="pie">
+        <span class="monto">{{ envio.costoenvio | currency:'MXN':'symbol-narrow':'1.2-2' }}</span>
+        <div class="acciones">
+          <ion-button fill="clear" size="small" [routerLink]="['/tabs/envio-detalle', envio.idenvio]" aria-label="Ver detalle">
+            <ion-icon slot="icon-only" name="eye-outline"></ion-icon>
+          </ion-button>
+          <ion-button fill="clear" size="small" color="warning" (click)="editarEnvio(envio.idenvio)" aria-label="Editar envío">
+            <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+          </ion-button>
+          <ion-button fill="clear" size="small" color="tertiary" [routerLink]="['/envio-imagen', envio.idenvio]" aria-label="Comprobante de entrega">
+            <ion-icon slot="icon-only" name="image-outline"></ion-icon>
+          </ion-button>
+          <ion-button fill="clear" size="small" color="danger" (click)="confirmarEliminar(envio.idenvio, envio.numeroguia)" aria-label="Eliminar envío">
+            <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+          </ion-button>
+        </div>
+      </div>
+    </ion-card>
+
+    <app-paginacion
+      [total]="total"
+      [porPagina]="porPagina"
+      [paginaActual]="paginaActual"
+      [maxPaginasVisibles]="5"
+      (paginaCambio)="cambiarPagina($event)">
+    </app-paginacion>
+  </div>
+
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button color="personalizado" (click)="nuevoEnvio()" aria-label="Nuevo envío">
+      <ion-icon name="add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

@@ -1,0 +1,129 @@
+<app-toolbar nombre="Resumen" color="personalizado">
+  <ion-buttons slot="end">
+    <ion-button aria-label="Actualizar resumen" (click)="cargar()" [disabled]="cargando">
+      <ion-icon slot="icon-only" name="refresh-outline"></ion-icon>
+    </ion-button>
+  </ion-buttons>
+</app-toolbar>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="cargar($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <header class="cabecera">
+    <p class="antetitulo">Panel de administración</p>
+    <h1>Operación logística</h1>
+    <p class="actualizado" role="status">
+      <ng-container *ngIf="cargando">Actualizando…</ng-container>
+      <ng-container *ngIf="!cargando && actualizado">Actualizado a las {{ actualizado | date:'HH:mm' }}</ng-container>
+    </p>
+  </header>
+
+  <div class="cuerpo">
+    <div *ngIf="mensaje" class="error" role="alert">
+      <ion-icon name="cloud-offline-outline" aria-hidden="true"></ion-icon>
+      <span>{{ mensaje }}</span>
+      <ion-button size="small" fill="outline" (click)="cargar()">Reintentar</ion-button>
+    </div>
+
+    <!-- Esqueleto mientras carga la primera vez -->
+    <div *ngIf="!datos && cargando" class="indicadores">
+      <div *ngFor="let n of [1,2,3,4,5,6]" class="indicador">
+        <ion-skeleton-text [animated]="true" style="width: 36px; height: 36px; border-radius: 10px"></ion-skeleton-text>
+        <ion-skeleton-text [animated]="true" style="width: 60%; height: 26px"></ion-skeleton-text>
+        <ion-skeleton-text [animated]="true" style="width: 80%"></ion-skeleton-text>
+      </div>
+    </div>
+
+    <ng-container *ngIf="datos as r">
+      <!-- Indicadores: cada uno lleva a su lista -->
+      <section class="indicadores" aria-label="Indicadores principales">
+        <a class="indicador" routerLink="/tabs/envios-list">
+          <span class="icono morado"><ion-icon name="cube-outline" aria-hidden="true"></ion-icon></span>
+          <strong class="valor">{{ r.envios }}</strong>
+          <span class="etiqueta">Envíos</span>
+          <span class="detalle">{{ r.enCamino }} en camino</span>
+        </a>
+
+        <a class="indicador" routerLink="/tabs/envios-list">
+          <span class="icono verde"><ion-icon name="checkmark-done-outline" aria-hidden="true"></ion-icon></span>
+          <strong class="valor">{{ r.entregados }}</strong>
+          <span class="etiqueta">Entregados</span>
+          <span class="medidor" aria-hidden="true"><span [style.width.%]="porcentaje(r.entregados, r.envios)"></span></span>
+          <span class="detalle">{{ porcentaje(r.entregados, r.envios) }}% del total</span>
+        </a>
+
+        <a class="indicador" routerLink="/tabs/flotas-list">
+          <span class="icono azul"><ion-icon name="car-sport-outline" aria-hidden="true"></ion-icon></span>
+          <strong class="valor">{{ r.disponibles }}<small> / {{ r.vehiculos }}</small></strong>
+          <span class="etiqueta">Vehículos disponibles</span>
+          <span class="detalle">{{ r.enTaller }} en taller</span>
+        </a>
+
+        <a class="indicador" routerLink="/tabs/choferes-list">
+          <span class="icono morado"><ion-icon name="id-card-outline" aria-hidden="true"></ion-icon></span>
+          <strong class="valor">{{ r.choferesActivos }}</strong>
+          <span class="etiqueta">Choferes activos</span>
+        </a>
+
+        <a class="indicador" routerLink="/tabs/incidencias-list" [class.alerta]="r.incidenciasAbiertas > 0">
+          <span class="icono" [ngClass]="r.incidenciasAbiertas > 0 ? 'rojo' : 'verde'">
+            <ion-icon [name]="r.incidenciasAbiertas > 0 ? 'warning-outline' : 'shield-checkmark-outline'" aria-hidden="true"></ion-icon>
+          </span>
+          <strong class="valor">{{ r.incidenciasAbiertas }}</strong>
+          <span class="etiqueta">Incidencias abiertas</span>
+          <span class="detalle">{{ r.incidenciasAbiertas > 0 ? 'Requieren atención' : 'Todo en orden' }}</span>
+        </a>
+
+        <a class="indicador" routerLink="/tabs/pagos-list">
+          <span class="icono verde"><ion-icon name="cash-outline" aria-hidden="true"></ion-icon></span>
+          <strong class="valor dinero">{{ r.cobrado | currency:'MXN':'symbol-narrow':'1.0-0' }}</strong>
+          <span class="etiqueta">Cobrado</span>
+          <span class="detalle">{{ r.porCobrar | currency:'MXN':'symbol-narrow':'1.0-0' }} por cobrar</span>
+        </a>
+      </section>
+
+      <!-- Distribuciones por estado -->
+      <section class="panel" aria-labelledby="t-envios">
+        <div class="panel-titulo">
+          <h2 id="t-envios">Envíos por estado</h2>
+          <span>{{ r.envios }} en total</span>
+        </div>
+        <p *ngIf="!r.envios" class="sin-datos">Todavía no hay envíos.</p>
+        <ul class="barras">
+          <li *ngFor="let e of r.enviosPorEstado" [title]="e.estado + ': ' + e.total + ' (' + porcentaje(e.total, r.envios) + '%)'">
+            <div class="fila">
+              <span class="punto" [ngClass]="'c-' + colorEnvio(e.estado)" aria-hidden="true"></span>
+              <span class="nombre">{{ e.estado }}</span>
+              <span class="cifra">{{ e.total }}</span>
+            </div>
+            <div class="pista" aria-hidden="true">
+              <span [ngClass]="'c-' + colorEnvio(e.estado)" [style.width.%]="porcentaje(e.total, r.envios)"></span>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <section class="panel" aria-labelledby="t-flota">
+        <div class="panel-titulo">
+          <h2 id="t-flota">Flota por estado</h2>
+          <span>{{ r.vehiculos }} unidades</span>
+        </div>
+        <p *ngIf="!r.vehiculos" class="sin-datos">Todavía no hay vehículos.</p>
+        <ul class="barras">
+          <li *ngFor="let e of r.flotaPorEstado" [title]="e.estado + ': ' + e.total + ' (' + porcentaje(e.total, r.vehiculos) + '%)'">
+            <div class="fila">
+              <span class="punto" [ngClass]="'c-' + colorFlota(e.estado)" aria-hidden="true"></span>
+              <span class="nombre">{{ e.estado }}</span>
+              <span class="cifra">{{ e.total }}</span>
+            </div>
+            <div class="pista" aria-hidden="true">
+              <span [ngClass]="'c-' + colorFlota(e.estado)" [style.width.%]="porcentaje(e.total, r.vehiculos)"></span>
+            </div>
+          </li>
+        </ul>
+      </section>
+    </ng-container>
+  </div>
+</ion-content>

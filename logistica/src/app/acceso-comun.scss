@@ -1,0 +1,286 @@
+// Estilos compartidos de las pantallas de acceso (login y registro).
+$texto-suave: #b8b3d6;
+$acento: #a58bff;
+$sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+
+.fondo-login {
+  --background: radial-gradient(120% 70% at 0% 0%, #3a1d5c 0%, rgba(58, 29, 92, 0) 60%),
+    radial-gradient(90% 60% at 100% 15%, #283070 0%, rgba(40, 48, 112, 0) 65%),
+    linear-gradient(180deg, #231a4a 0%, #1b1a42 45%, #13142f 100%);
+  --color: #ffffff;
+}
+
+// Órbitas decorativas fijas detrás del contenido.
+.decoracion {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+
+  svg { width: 100%; height: 100%; }
+}
+
+.contenedor {
+  position: relative;
+  box-sizing: border-box; // el relleno cuenta dentro del 100 %: no sobra altura que desplazar
+  min-height: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 56px 18px 32px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 26px;
+}
+
+// ---- Marca ----
+.marca {
+  text-align: center;
+  color: #ffffff;
+
+  .logo {
+    position: relative;
+    width: 116px;
+    height: 116px;
+    margin: 0 auto 18px;
+    border-radius: 28px;
+    box-shadow:
+      0 0 0 2px rgba(236, 196, 128, 0.75),
+      0 0 34px rgba(255, 196, 120, 0.28),
+      0 18px 40px rgba(5, 4, 20, 0.55);
+
+    img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 28px; }
+
+    // Destello dorado en la esquina superior.
+    &::after {
+      content: '';
+      position: absolute;
+      top: -14px;
+      left: 6px;
+      width: 34px;
+      height: 34px;
+      background:
+        radial-gradient(circle, rgba(255, 236, 200, 0.95) 0 2px, rgba(255, 210, 140, 0.45) 4px, rgba(255, 200, 120, 0) 16px),
+        linear-gradient(90deg, rgba(255, 220, 160, 0) 0%, rgba(255, 226, 170, 0.9) 50%, rgba(255, 220, 160, 0) 100%) center / 100% 1.5px no-repeat,
+        linear-gradient(0deg, rgba(255, 220, 160, 0) 0%, rgba(255, 226, 170, 0.9) 50%, rgba(255, 220, 160, 0) 100%) center / 1.5px 100% no-repeat;
+    }
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(2rem, 9.5vw, 2.6rem);
+    line-height: 1.1;
+    letter-spacing: 0.3px;
+    text-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+  }
+
+  p { margin: 10px 0 0; font-family: $sans; font-size: 1rem; color: $texto-suave; }
+}
+
+// ---- Tarjeta de vidrio ----
+.tarjeta {
+  position: relative;
+  padding: 30px 24px 24px;
+  border-radius: 28px;
+  color: #ffffff;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0.04) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 24px 60px rgba(4, 3, 18, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  animation: aparecer 0.45s ease-out both;
+
+  // Líneas de luz en el borde superior e inferior.
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    width: 46%;
+    height: 2px;
+    transform: translateX(-50%);
+    border-radius: 2px;
+    background: linear-gradient(90deg, rgba(150, 140, 255, 0), rgba(176, 166, 255, 0.95), rgba(150, 140, 255, 0));
+    filter: drop-shadow(0 0 6px rgba(150, 140, 255, 0.8));
+  }
+  &::before { top: -1px; }
+  &::after { bottom: -1px; width: 30%; left: 68%; background: linear-gradient(90deg, rgba(110, 150, 255, 0), rgba(120, 160, 255, 0.95), rgba(110, 150, 255, 0)); }
+
+  h2 { margin: 0; font-size: 1.75rem; }
+  .subtitulo { margin: 8px 0 24px; font-family: $sans; font-size: 0.98rem; color: $texto-suave; }
+}
+
+.etiqueta {
+  display: block;
+  margin: 0 0 8px 2px;
+  font-family: $sans;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.campo {
+  margin-bottom: 18px;
+  min-height: 54px;
+  font-family: $sans;
+  --color: #ffffff;
+  --placeholder-color: #9d97c2;
+  --background: rgba(255, 255, 255, 0.06);
+  --border-color: rgba(255, 255, 255, 0.2);
+  --border-radius: 12px;
+  --border-width: 1px;
+  --highlight-color-focused: #{$acento};
+  --highlight-color-valid: #{$acento};
+  --padding-start: 14px;
+
+  ion-icon[slot='start'] { font-size: 21px; color: #c6c1e6; margin-inline-end: 10px; }
+  ion-input-password-toggle { color: #c6c1e6; }
+
+  // El autocompletado del navegador pinta el campo de claro: se conserva el estilo oscuro.
+  ::ng-deep input:-webkit-autofill,
+  ::ng-deep input:-webkit-autofill:hover,
+  ::ng-deep input:-webkit-autofill:focus {
+    -webkit-text-fill-color: #ffffff;
+    caret-color: #ffffff;
+    transition: background-color 600000s 0s, color 600000s 0s;
+  }
+}
+
+.aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  font-family: $sans;
+  font-size: 0.9rem;
+  color: #ffb4c0;
+  background: rgba(255, 90, 120, 0.12);
+  border: 1px solid rgba(255, 120, 140, 0.3);
+
+  ion-icon { font-size: 20px; flex-shrink: 0; }
+}
+
+.boton-ingresar {
+  position: relative;
+  height: 56px;
+  margin: 8px 0 0;
+  font-family: $sans;
+  font-size: 1.1rem;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0.2px;
+  --border-radius: 14px;
+  --background: linear-gradient(90deg, #4c5bd8 0%, #6a4fdc 50%, #8d40dc 100%);
+  --background-hover: linear-gradient(90deg, #5866e0 0%, #765ce3 50%, #9a4de4 100%);
+  --background-activated: linear-gradient(90deg, #4452c8 0%, #5f46cc 50%, #7f38cb 100%);
+  --background-hover-opacity: 1;
+  --color: #ffffff;
+  --box-shadow: 0 10px 28px rgba(120, 80, 230, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+
+  ion-icon { font-size: 22px; }
+  ion-spinner { width: 20px; height: 20px; margin-inline-end: 8px; }
+}
+
+.registro {
+  margin: 22px 0 0;
+  text-align: center;
+  font-family: $sans;
+  font-size: 1rem;
+  color: $texto-suave;
+
+  a { color: $acento; font-weight: 700; text-decoration: none; }
+  a:hover, a:focus-visible { text-decoration: underline; }
+}
+
+// ---- Funciones ----
+.funciones {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 16px;
+    border-radius: 999px;
+    color: #ffffff;
+    font-size: 0.92rem;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+
+    ion-icon { font-size: 18px; color: #c6c1e6; }
+  }
+}
+
+@keyframes aparecer {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tarjeta { animation: none; }
+}
+
+// ---- Extras compartidos ----
+.volver {
+  position: absolute;
+  top: calc(14px + var(--ion-safe-area-top, 0px));
+  left: 14px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px 8px 10px;
+  border-radius: 999px;
+  color: #ffffff;
+  font-family: $sans;
+  font-size: 0.92rem;
+  text-decoration: none;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+
+  ion-icon { font-size: 18px; }
+  &:hover, &:focus-visible { background: rgba(255, 255, 255, 0.16); outline: none; }
+}
+
+.ayuda {
+  display: flex;
+  gap: 6px;
+  margin: -10px 0 16px 2px;
+  font-family: $sans;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: $texto-suave;
+
+  ion-icon { flex-shrink: 0; font-size: 15px; margin-top: 1px; color: $acento; }
+}
+
+.exito {
+  text-align: center;
+
+  .icono-exito {
+    width: 72px;
+    height: 72px;
+    margin: 4px auto 16px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: rgba(70, 220, 150, 0.14);
+    border: 1px solid rgba(90, 230, 160, 0.4);
+    box-shadow: 0 0 30px rgba(70, 220, 150, 0.25);
+
+    ion-icon { font-size: 38px; color: #6ff0b0; }
+  }
+
+  p { margin: 0 0 22px; font-family: $sans; color: $texto-suave; line-height: 1.45; }
+  strong { color: #ffffff; }
+}

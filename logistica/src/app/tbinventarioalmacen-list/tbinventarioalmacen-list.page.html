@@ -1,0 +1,82 @@
+<app-toolbar [nombre]="titulo" color="personalizado">
+  <ion-buttons slot="end">
+    <ion-button (click)="cerrarSesion()" aria-label="Cerrar sesión"><ion-icon slot="icon-only" name="log-out-outline"></ion-icon></ion-button>
+  </ion-buttons>
+</app-toolbar>
+
+<ion-content>
+  <div class="barra-filtros">
+    <ion-searchbar [value]="busqueda" [debounce]="300" (ionInput)="handleInput($event)"
+      placeholder="Estado del paquete…" aria-label="Buscar inventario de almacén"></ion-searchbar>
+
+    <ion-segment [scrollable]="true" [value]="grupoActual" (ionChange)="cambiarGrupo($event)" aria-label="Filtrar">
+      <ion-segment-button *ngFor="let grupo of grupos" [value]="grupo.clave" layout="icon-start">
+        <ion-icon [name]="grupo.icono" aria-hidden="true"></ion-icon>
+        <ion-label>{{ grupo.texto }}</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+  </div>
+
+  <div class="contenedor">
+    <p class="contador" *ngIf="!cargando && total > 0">{{ total }} registro(s)</p>
+
+    <div *ngIf="cargando" class="cargando">
+      <ion-spinner name="crescent"></ion-spinner>
+    </div>
+
+    <div *ngIf="!cargando && total === 0" class="vacio">
+      <ion-icon name="file-tray-stacked-outline" aria-hidden="true"></ion-icon>
+      <h2>Sin registros</h2>
+      <p>{{ busqueda || grupoActual !== 'todos' ? 'No hay resultados con ese filtro.' : 'Registra el primero con el botón +.' }}</p>
+    </div>
+
+    <ion-card *ngFor="let item of inventarios" class="tarjeta" [ngClass]="'borde-' + (ap.colorInventario(item.estado_paquete))">
+      <div class="contenido" role="link" tabindex="0" [routerLink]="['/tabs/tbinventarioalmacen-view', item.idinventario]"
+        [attr.aria-label]="'Ver detalle #' + item.idinventario">
+        <div class="encabezado">
+          <div class="miniatura"><ion-icon [name]="'file-tray-stacked-outline'" aria-hidden="true"></ion-icon></div>
+          <div class="principal">
+            <span class="titulo">{{ item.fkenvio?.numeroguia ?? 'Sin envío' }}</span>
+            <span class="subtitulo"><ion-icon name="business-outline" aria-hidden="true"></ion-icon>{{ item.fksucursal?.nombresucursal ?? 'Sin sucursal' }}</span>
+          </div>
+          <ion-badge [color]="ap.colorInventario(item.estado_paquete)">{{ item.estado_paquete }}</ion-badge>
+        </div>
+
+        <div class="datos">
+          <span><ion-icon name="log-in-outline" aria-hidden="true"></ion-icon>{{ item.fechaingreso | date:'dd MMM yyyy, HH:mm' }}</span>
+          <span><ion-icon name="log-out-outline" aria-hidden="true"></ion-icon>{{ item.fechasalida ? (item.fechasalida | date:'dd MMM yyyy, HH:mm') : 'Sigue en almacén' }}</span>
+          <span><ion-icon name="time-outline" aria-hidden="true"></ion-icon>{{ ap.dias(item.fechaingreso, item.fechasalida) ? ap.dias(item.fechaingreso, item.fechasalida) + ' día(s) de estancia' : 'Menos de un día' }}</span>
+        </div>
+      </div>
+
+      <div class="pie">
+        <span class="nota">Registro #{{ item.idinventario }}</span>
+        <div class="acciones">
+          <ion-button fill="clear" size="small" [routerLink]="['/tabs/tbinventarioalmacen-view', item.idinventario]" aria-label="Ver detalle">
+            <ion-icon slot="icon-only" name="eye-outline"></ion-icon>
+          </ion-button>
+          <ion-button fill="clear" size="small" color="warning" (click)="editarInventario(item.idinventario)" aria-label="Editar registro de inventario">
+            <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+          </ion-button>
+          <ion-button fill="clear" size="small" color="danger" (click)="confirmarEliminar(item.idinventario, '#' + item.idinventario + ' ' + item.estado_paquete)" aria-label="Eliminar registro de inventario">
+            <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+          </ion-button>
+        </div>
+      </div>
+    </ion-card>
+
+    <app-paginacion
+      [total]="total"
+      [porPagina]="porPagina"
+      [paginaActual]="paginaActual"
+      [maxPaginasVisibles]="5"
+      (paginaCambio)="cambiarPagina($event)">
+    </app-paginacion>
+  </div>
+
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button color="personalizado" (click)="nuevoInventario()" aria-label="Nuevo registro de inventario">
+      <ion-icon name="add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

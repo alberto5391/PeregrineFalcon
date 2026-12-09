@@ -1,0 +1,148 @@
+<!-- Panel lateral "Mi cuenta": toda la información del cliente de la sesión -->
+<ion-menu menuId="portal" contentId="portal-contenido" type="overlay" class="panel-cuenta" (ionWillOpen)="cargarCuenta()">
+  <ion-content>
+    <header class="panel-cabecera">
+      <button type="button" class="panel-avatar" (click)="opcionesFoto()" [disabled]="!cuenta?.cliente || subiendoFoto"
+        [attr.aria-label]="foto ? 'Cambiar o quitar foto de perfil' : 'Subir foto de perfil'">
+        <img *ngIf="foto; else sinFoto" [src]="foto" alt="" />
+        <ng-template #sinFoto><span aria-hidden="true">{{ iniciales }}</span></ng-template>
+        <span class="panel-subiendo" *ngIf="subiendoFoto"><ion-spinner name="crescent"></ion-spinner></span>
+        <span class="panel-camara" *ngIf="cuenta?.cliente" aria-hidden="true"><ion-icon name="camera"></ion-icon></span>
+      </button>
+      <input #selectorFoto type="file" accept="image/jpeg,image/png,image/webp" class="oculto"
+        tabindex="-1" aria-hidden="true" (change)="fotoElegida($event)" />
+      <h2>{{ nombreCompleto || 'Mi cuenta' }}</h2>
+      <p class="panel-correo">{{ correo }}</p>
+      <div class="panel-insignias" *ngIf="cuenta?.cliente as c">
+        <span><span class="punto" [class.inactivo]="!c.activo" aria-hidden="true"></span>{{ c.activo ? 'Cliente activo' : 'Cliente inactivo' }}</span>
+        <span *ngIf="c.fecha"><ion-icon name="calendar-outline" aria-hidden="true"></ion-icon>Desde {{ c.fecha | date:'MMM y' }}</span>
+      </div>
+    </header>
+
+    <div class="panel-cuerpo">
+      <div *ngIf="cargandoCuenta && !cuenta" class="panel-cargando"><ion-spinner name="crescent"></ion-spinner></div>
+      <p *ngIf="errorCuenta" class="panel-error" role="alert">
+        <ion-icon name="cloud-offline-outline" aria-hidden="true"></ion-icon>{{ errorCuenta }}
+      </p>
+
+      <ng-container *ngIf="cuenta">
+        <!-- Resumen de envíos -->
+        <div class="panel-resumen" *ngIf="cuenta.envios.length">
+          <div><strong>{{ cuenta.envios.length }}</strong><span>Envíos</span></div>
+          <div><strong>{{ enProceso }}</strong><span>En proceso</span></div>
+          <div><strong>{{ entregados }}</strong><span>Entregados</span></div>
+        </div>
+
+        <div *ngIf="!cuenta.cliente && !cuenta.admin" class="panel-aviso">
+          <ion-icon name="person-add-outline" aria-hidden="true"></ion-icon>
+          <div>
+            <strong>Registro incompleto</strong>
+            <span>Completa tus datos para ver tus envíos.</span>
+            <ion-button size="small" color="personalizado" (click)="completarRegistro()">Completar registro</ion-button>
+          </div>
+        </div>
+
+        <!-- Datos personales -->
+        <section class="panel-bloque" *ngIf="cuenta.cliente as c">
+          <div class="panel-titulo">
+            <h3><ion-icon name="person-outline" aria-hidden="true"></ion-icon>Datos personales</h3>
+            <ion-button fill="clear" size="small" (click)="editarDatos()" aria-label="Editar datos personales">
+              <ion-icon slot="start" name="create-outline" aria-hidden="true"></ion-icon>Editar
+            </ion-button>
+          </div>
+          <dl>
+            <div><dt>Nombre</dt><dd>{{ c.clinombre }}</dd></div>
+            <div><dt>Apellidos</dt><dd>{{ c.cliapepat }} {{ c.cliapemat }}</dd></div>
+            <div class="completo"><dt>Correo</dt><dd>{{ c.cliemail }}</dd></div>
+            <div><dt>RFC</dt><dd class="mono" [class.vacio]="!c.clirfc">{{ c.clirfc || 'Sin RFC' }}</dd></div>
+            <div><dt>No. de cliente</dt><dd class="mono">#{{ c.idcliente }}</dd></div>
+            <div class="completo"><dt>CURP</dt><dd class="mono">{{ c.clicurp || '—' }}</dd></div>
+          </dl>
+        </section>
+
+        <!-- Teléfonos -->
+        <section class="panel-bloque" *ngIf="cuenta.cliente">
+          <div class="panel-titulo">
+            <h3><ion-icon name="call-outline" aria-hidden="true"></ion-icon>Teléfonos</h3>
+            <ion-button fill="clear" size="small" (click)="editarTelefono()" aria-label="Agregar teléfono">
+              <ion-icon slot="start" name="add" aria-hidden="true"></ion-icon>Agregar
+            </ion-button>
+          </div>
+          <p class="panel-vacio" *ngIf="!cuenta.telefonos?.length">No tienes teléfonos registrados.</p>
+          <div class="panel-fila" *ngFor="let t of cuenta.telefonos">
+            <span class="panel-icono"><ion-icon [name]="ap.iconoTelefono(t.tipo_telefono)" aria-hidden="true"></ion-icon></span>
+            <span class="panel-fila-texto">
+              <strong>{{ ap.formatoTelefono(t.telefono) }}</strong>
+              <small>{{ t.tipo_telefono }}</small>
+            </span>
+            <span class="panel-acciones">
+              <ion-button fill="clear" size="small" (click)="editarTelefono(t)" [attr.aria-label]="'Editar teléfono ' + t.telefono">
+                <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+              </ion-button>
+              <ion-button fill="clear" size="small" color="danger" (click)="eliminarTelefono(t)" [attr.aria-label]="'Eliminar teléfono ' + t.telefono">
+                <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+              </ion-button>
+            </span>
+          </div>
+        </section>
+
+        <!-- Direcciones -->
+        <section class="panel-bloque" *ngIf="cuenta.cliente">
+          <div class="panel-titulo">
+            <h3><ion-icon name="location-outline" aria-hidden="true"></ion-icon>Direcciones</h3>
+            <ion-button fill="clear" size="small" (click)="editarDireccion()" aria-label="Agregar dirección">
+              <ion-icon slot="start" name="add" aria-hidden="true"></ion-icon>Agregar
+            </ion-button>
+          </div>
+          <p class="panel-vacio" *ngIf="!cuenta.direcciones?.length">No tienes direcciones registradas.</p>
+          <div class="panel-fila" *ngFor="let d of cuenta.direcciones">
+            <span class="panel-icono"><ion-icon [name]="ap.iconoDomicilio(d.tipo_domicilio)" aria-hidden="true"></ion-icon></span>
+            <span class="panel-fila-texto">
+              <strong>{{ d.tipo_domicilio }}</strong>
+              <span>{{ d.calle }} {{ d.numex }}{{ d.numint ? ' int. ' + d.numint : '' }}, Col. {{ d.colonia }}</span>
+              <span>C.P. {{ d.codigopostal }}{{ d.fkmunicipio ? ', ' + d.fkmunicipio.munnombre : '' }}{{ d.fkmunicipio?.fkestado ? ', ' + d.fkmunicipio?.fkestado?.estadonombre : '' }}</span>
+              <small *ngIf="d.referencias">{{ d.referencias }}</small>
+            </span>
+            <span class="panel-acciones">
+              <ion-button fill="clear" size="small" (click)="editarDireccion(d)" [attr.aria-label]="'Editar dirección ' + d.tipo_domicilio">
+                <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+              </ion-button>
+              <ion-button fill="clear" size="small" color="danger" (click)="eliminarDireccion(d)" [attr.aria-label]="'Eliminar dirección ' + d.tipo_domicilio">
+                <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+              </ion-button>
+            </span>
+          </div>
+        </section>
+
+        <!-- Cuenta -->
+        <section class="panel-bloque">
+          <h3><ion-icon name="key-outline" aria-hidden="true"></ion-icon>Cuenta</h3>
+          <dl>
+            <div class="completo"><dt>Usuario</dt><dd>{{ cuenta.usuario?.email || correo }}</dd></div>
+            <div class="completo"><dt>Último acceso</dt><dd>{{ cuenta.usuario?.last_access ? (cuenta.usuario?.last_access | date:'d MMM y, HH:mm') : '—' }}</dd></div>
+          </dl>
+        </section>
+      </ng-container>
+    </div>
+  </ion-content>
+
+  <ion-footer class="panel-pie">
+    <ion-button expand="block" fill="outline" color="danger" (click)="salir()">
+      <ion-icon slot="start" name="log-out-outline" aria-hidden="true"></ion-icon>
+      Cerrar sesión
+    </ion-button>
+  </ion-footer>
+</ion-menu>
+
+<ion-tabs id="portal-contenido">
+  <ion-tab-bar slot="bottom">
+    <ion-tab-button tab="envios" href="/portal/envios">
+      <ion-icon name="cube" aria-hidden="true"></ion-icon>
+      <ion-label>Mis envíos</ion-label>
+    </ion-tab-button>
+    <ion-tab-button tab="rastrear" href="/portal/rastrear">
+      <ion-icon name="search" aria-hidden="true"></ion-icon>
+      <ion-label>Rastrear</ion-label>
+    </ion-tab-button>
+  </ion-tab-bar>
+</ion-tabs>

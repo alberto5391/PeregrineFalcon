@@ -1,0 +1,88 @@
+<app-toolbar [nombre]="titulo" color="personalizado">
+  <ion-buttons slot="end">
+    <ion-button (click)="cerrarSesion()" aria-label="Cerrar sesión"><ion-icon slot="icon-only" name="log-out-outline"></ion-icon></ion-button>
+  </ion-buttons>
+</app-toolbar>
+
+<ion-content>
+  <div class="barra-filtros">
+    <ion-searchbar [value]="busqueda" [debounce]="300" (ionInput)="handleInput($event)"
+      placeholder="Nombre o número de licencia…" aria-label="Buscar choferes"></ion-searchbar>
+
+    <ion-segment [scrollable]="true" [value]="grupoActual" (ionChange)="cambiarGrupo($event)" aria-label="Filtrar">
+      <ion-segment-button *ngFor="let grupo of grupos" [value]="grupo.clave" layout="icon-start">
+        <ion-icon [name]="grupo.icono" aria-hidden="true"></ion-icon>
+        <ion-label>{{ grupo.texto }}</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+  </div>
+
+  <div class="contenedor">
+    <p class="contador" *ngIf="!cargando && total > 0">{{ total }} chofer(es)</p>
+
+    <div *ngIf="cargando" class="cargando">
+      <ion-spinner name="crescent"></ion-spinner>
+    </div>
+
+    <div *ngIf="!cargando && total === 0" class="vacio">
+      <ion-icon name="id-card-outline" aria-hidden="true"></ion-icon>
+      <h2>Sin registros</h2>
+      <p>{{ busqueda || grupoActual !== 'todos' ? 'No hay resultados con ese filtro.' : 'Registra el primero con el botón +.' }}</p>
+    </div>
+
+    <ion-card *ngFor="let item of choferes" class="tarjeta" [ngClass]="'borde-' + (item.activo ? ap.estadoLicencia(item.vigencialicencia).color : 'medium')">
+      <div class="contenido" role="link" tabindex="0" [routerLink]="['/tabs/choferes-view', item.idchofer]"
+        [attr.aria-label]="'Ver detalle #' + item.idchofer">
+        <div class="encabezado">
+          <div class="miniatura redonda">
+            <img *ngIf="miniaturas[item.idchofer] as url; else ini" [src]="url" [alt]="'Foto de ' + item.nombrechofer">
+            <ng-template #ini><span class="iniciales" aria-hidden="true">{{ ap.iniciales(item.nombrechofer, item.apellidopat) }}</span></ng-template>
+          </div>
+          <div class="principal">
+            <span class="titulo">{{ item.nombrechofer }} {{ item.apellidopat }} {{ item.apellidomat }}</span>
+            <span class="subtitulo"><ion-icon name="card-outline" aria-hidden="true"></ion-icon>{{ item.numlicencia }}</span>
+          </div>
+          <ion-badge [color]="ap.estadoLicencia(item.vigencialicencia).color">{{ ap.estadoLicencia(item.vigencialicencia).texto }}</ion-badge>
+        </div>
+
+        <div class="datos">
+          <span><ion-icon name="calendar-outline" aria-hidden="true"></ion-icon>Vigencia {{ item.vigencialicencia | date:'dd MMM yyyy' }}</span>
+          <span><ion-icon name="{{ item.activo ? 'checkmark-circle-outline' : 'pause-circle-outline' }}" aria-hidden="true"></ion-icon>{{ item.activo ? 'Activo' : 'Inactivo' }}</span>
+          <span *ngIf="item.vehiculos?.length"><ion-icon name="car-sport-outline" aria-hidden="true"></ion-icon>{{ placas(item) }}</span>
+        </div>
+      </div>
+
+      <div class="pie">
+        <span class="nota">Chofer #{{ item.idchofer }}</span>
+        <div class="acciones">
+          <ion-button fill="clear" size="small" [routerLink]="['/tabs/choferes-view', item.idchofer]" aria-label="Ver detalle">
+            <ion-icon slot="icon-only" name="eye-outline"></ion-icon>
+          </ion-button>
+          <ion-button fill="clear" size="small" color="warning" (click)="editarChofer(item.idchofer)" aria-label="Editar chofer">
+            <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+          </ion-button>
+          <ion-button fill="clear" size="small" color="tertiary" [routerLink]="['/chofer-imagen', item.idchofer]" aria-label="Foto del chofer">
+            <ion-icon slot="icon-only" name="image-outline"></ion-icon>
+          </ion-button>
+          <ion-button fill="clear" size="small" color="danger" (click)="confirmarEliminar(item.idchofer, item.nombrechofer + ' ' + item.apellidopat)" aria-label="Eliminar chofer">
+            <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+          </ion-button>
+        </div>
+      </div>
+    </ion-card>
+
+    <app-paginacion
+      [total]="total"
+      [porPagina]="porPagina"
+      [paginaActual]="paginaActual"
+      [maxPaginasVisibles]="5"
+      (paginaCambio)="cambiarPagina($event)">
+    </app-paginacion>
+  </div>
+
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button color="personalizado" (click)="nuevoChofer()" aria-label="Nuevo chofer">
+      <ion-icon name="add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

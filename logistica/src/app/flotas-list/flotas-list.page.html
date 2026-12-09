@@ -1,0 +1,89 @@
+<app-toolbar [nombre]="titulo" color="personalizado">
+  <ion-buttons slot="end">
+    <ion-button (click)="cerrarSesion()" aria-label="Cerrar sesión"><ion-icon slot="icon-only" name="log-out-outline"></ion-icon></ion-button>
+  </ion-buttons>
+</app-toolbar>
+
+<ion-content>
+  <div class="barra-filtros">
+    <ion-searchbar [value]="busqueda" [debounce]="300" (ionInput)="handleInput($event)"
+      placeholder="Placa, marca, VIN, tipo…" aria-label="Buscar vehículos"></ion-searchbar>
+
+    <ion-segment [scrollable]="true" [value]="grupoActual" (ionChange)="cambiarGrupo($event)" aria-label="Filtrar por estado">
+      <ion-segment-button *ngFor="let grupo of grupos" [value]="grupo.clave" layout="icon-start">
+        <ion-icon [name]="grupo.icono" aria-hidden="true"></ion-icon>
+        <ion-label>{{ grupo.texto }}</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+  </div>
+
+  <div class="contenedor">
+    <p class="contador" *ngIf="!cargando && total > 0">{{ total }} vehículo(s)</p>
+
+    <div *ngIf="cargando" class="cargando">
+      <ion-spinner name="crescent"></ion-spinner>
+    </div>
+
+    <div *ngIf="!cargando && total === 0" class="vacio">
+      <ion-icon name="car-outline" aria-hidden="true"></ion-icon>
+      <h2>Sin vehículos</h2>
+      <p>{{ busqueda || grupoActual !== 'todos' ? 'No hay vehículos con ese filtro.' : 'Registra el primero con el botón +.' }}</p>
+    </div>
+
+    <ion-card *ngFor="let flota of flotas" class="tarjeta" [ngClass]="'borde-' + colorEstado(flota.estado_flota)">
+      <div class="contenido" role="link" tabindex="0" [routerLink]="['/tabs/flotas-view', flota.idvehiculo]"
+        [attr.aria-label]="'Ver detalle de ' + flota.placa">
+        <div class="encabezado">
+          <div class="miniatura">
+            <img *ngIf="miniaturas[flota.idvehiculo] as url; else icono" [src]="url" [alt]="'Foto de ' + flota.marca + ' ' + flota.placa">
+            <ng-template #icono><ion-icon [name]="iconoVehiculo(flota.tipo_vehiculo)" aria-hidden="true"></ion-icon></ng-template>
+          </div>
+          <div class="principal">
+            <span class="titulo">{{ flota.marca }} {{ flota.modelo }}</span>
+            <span class="placa">{{ flota.placa }}</span>
+          </div>
+          <ion-badge [color]="colorEstado(flota.estado_flota)">{{ flota.estado_flota }}</ion-badge>
+        </div>
+
+        <div class="datos">
+          <span><ion-icon name="car-outline" aria-hidden="true"></ion-icon>{{ flota.tipo_vehiculo }}</span>
+          <span><ion-icon name="barbell-outline" aria-hidden="true"></ion-icon>{{ flota.capacidadkg | number }} kg</span>
+          <span><ion-icon name="speedometer-outline" aria-hidden="true"></ion-icon>{{ flota.kmactual | number }} km</span>
+          <span><ion-icon name="finger-print-outline" aria-hidden="true"></ion-icon>{{ flota.VIN }}</span>
+        </div>
+      </div>
+
+      <div class="pie">
+        <span class="nota" *ngIf="flota.fechaactualizada">Actualizado {{ flota.fechaactualizada | date:'dd MMM yyyy' }}</span>
+        <div class="acciones">
+          <ion-button fill="clear" size="small" [routerLink]="['/tabs/flotas-view', flota.idvehiculo]" aria-label="Ver detalle">
+            <ion-icon slot="icon-only" name="eye-outline"></ion-icon>
+          </ion-button>
+          <ion-button fill="clear" size="small" color="warning" (click)="editarVehiculo(flota.idvehiculo)" aria-label="Editar vehículo">
+            <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+          </ion-button>
+          <ion-button fill="clear" size="small" color="tertiary" [routerLink]="['/flota-imagen', flota.idvehiculo]" aria-label="Foto del vehículo">
+            <ion-icon slot="icon-only" name="image-outline"></ion-icon>
+          </ion-button>
+          <ion-button fill="clear" size="small" color="danger" (click)="confirmarEliminar(flota.idvehiculo, flota.placa)" aria-label="Eliminar vehículo">
+            <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+          </ion-button>
+        </div>
+      </div>
+    </ion-card>
+
+    <app-paginacion
+      [total]="total"
+      [porPagina]="porPagina"
+      [paginaActual]="paginaActual"
+      [maxPaginasVisibles]="5"
+      (paginaCambio)="cambiarPagina($event)">
+    </app-paginacion>
+  </div>
+
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button color="personalizado" (click)="nuevoVehiculo()" aria-label="Nuevo vehículo">
+      <ion-icon name="add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

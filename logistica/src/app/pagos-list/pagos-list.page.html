@@ -1,0 +1,85 @@
+<app-toolbar [nombre]="titulo" color="personalizado">
+  <ion-buttons slot="end">
+    <ion-button (click)="cerrarSesion()" aria-label="Cerrar sesión"><ion-icon slot="icon-only" name="log-out-outline"></ion-icon></ion-button>
+  </ion-buttons>
+</app-toolbar>
+
+<ion-content>
+  <div class="barra-filtros">
+    <ion-searchbar [value]="busqueda" [debounce]="300" (ionInput)="handleInput($event)"
+      placeholder="Método, estado, folio…" aria-label="Buscar pagos"></ion-searchbar>
+
+    <ion-segment [scrollable]="true" [value]="grupoActual" (ionChange)="cambiarGrupo($event)" aria-label="Filtrar">
+      <ion-segment-button *ngFor="let grupo of grupos" [value]="grupo.clave" layout="icon-start">
+        <ion-icon [name]="grupo.icono" aria-hidden="true"></ion-icon>
+        <ion-label>{{ grupo.texto }}</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+  </div>
+
+  <div class="contenedor">
+    <p class="contador" *ngIf="!cargando && total > 0">{{ total }} pago(s)</p>
+
+    <div *ngIf="cargando" class="cargando">
+      <ion-spinner name="crescent"></ion-spinner>
+    </div>
+
+    <div *ngIf="!cargando && total === 0" class="vacio">
+      <ion-icon name="cash-outline" aria-hidden="true"></ion-icon>
+      <h2>Sin registros</h2>
+      <p>{{ busqueda || grupoActual !== 'todos' ? 'No hay resultados con ese filtro.' : 'Registra el primero con el botón +.' }}</p>
+    </div>
+
+    <ion-card *ngFor="let item of pagos" class="tarjeta" [ngClass]="'borde-' + (ap.colorPago(item.estado_pago))">
+      <div class="contenido" role="link" tabindex="0" [routerLink]="['/tabs/pagos-view', item.idpago]"
+        [attr.aria-label]="'Ver detalle #' + item.idpago">
+        <div class="encabezado">
+          <div class="miniatura"><ion-icon [name]="ap.iconoMetodoPago(item.metodo_pago)" aria-hidden="true"></ion-icon></div>
+          <div class="principal">
+            <span class="titulo">{{ item.monto | currency:'MXN':'symbol-narrow':'1.2-2' }}</span>
+            <span class="subtitulo"><ion-icon name="document-text-outline" aria-hidden="true"></ion-icon>{{ item.fkenvio?.numeroguia ?? 'Sin envío' }}<ng-container *ngIf="item.fkenvio?.fkcliente"> · {{ item.fkenvio.fkcliente.clinombre }} {{ item.fkenvio.fkcliente.cliapepat }}</ng-container></span>
+          </div>
+          <ion-badge [color]="ap.colorPago(item.estado_pago)">{{ item.estado_pago }}</ion-badge>
+        </div>
+
+        <div class="datos">
+          <span><ion-icon name="wallet-outline" aria-hidden="true"></ion-icon>{{ item.metodo_pago }}</span>
+          <span><ion-icon name="calendar-outline" aria-hidden="true"></ion-icon>{{ item.fechapago | date:'dd MMM yyyy' }}</span>
+          <span *ngIf="item.foliotransaccion"><ion-icon name="receipt-outline" aria-hidden="true"></ion-icon>{{ item.foliotransaccion }}</span>
+        </div>
+      </div>
+
+      <div class="pie">
+        <span class="nota">Pago #{{ item.idpago }}</span>
+        <div class="acciones">
+          <ion-button fill="clear" size="small" [routerLink]="['/tabs/pagos-view', item.idpago]" aria-label="Ver detalle">
+            <ion-icon slot="icon-only" name="eye-outline"></ion-icon>
+          </ion-button>
+          <ion-button fill="clear" size="small" color="warning" (click)="editarPago(item.idpago)" aria-label="Editar pago">
+            <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+          </ion-button>
+          <ion-button fill="clear" size="small" color="tertiary" [routerLink]="['/pago-imagen', item.idpago]" aria-label="Comprobante de pago">
+            <ion-icon slot="icon-only" name="image-outline"></ion-icon>
+          </ion-button>
+          <ion-button fill="clear" size="small" color="danger" (click)="confirmarEliminar(item.idpago, '#' + item.idpago + ' por $' + item.monto)" aria-label="Eliminar pago">
+            <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+          </ion-button>
+        </div>
+      </div>
+    </ion-card>
+
+    <app-paginacion
+      [total]="total"
+      [porPagina]="porPagina"
+      [paginaActual]="paginaActual"
+      [maxPaginasVisibles]="5"
+      (paginaCambio)="cambiarPagina($event)">
+    </app-paginacion>
+  </div>
+
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button color="personalizado" (click)="nuevoPago()" aria-label="Nuevo pago">
+      <ion-icon name="add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

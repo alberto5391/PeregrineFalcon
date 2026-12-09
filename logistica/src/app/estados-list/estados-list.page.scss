@@ -1,0 +1,6 @@
+// Listado en tarjetas: usa los estilos compartidos.
+@use '../listas-comun';
+
+// Clave del estado dentro del recuadro: más chica si tiene 4-5 letras (CDMX, CHIH).
+.iniciales.clave { font-size: 1rem; letter-spacing: 0; }
+.iniciales.clave.larga { font-size: 0.78rem; }
