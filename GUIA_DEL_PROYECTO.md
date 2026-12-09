@@ -21,6 +21,7 @@ todo corriendo en **Docker**.
 9. [Recetas: cómo cambiar cosas](#9-recetas-cómo-cambiar-cosas)
 10. [Generar el APK de Android](#10-generar-el-apk-de-android)
 11. [Problemas comunes](#11-problemas-comunes)
+12. [Instalar desde GitHub y actualizar la base del repositorio](#12-instalar-desde-github-y-actualizar-la-base-del-repositorio)
 
 ---
 
@@ -34,7 +35,7 @@ todo corriendo en **Docker**.
         :8100                                     :8000                         :3310
 ```
 
-- **MariaDB** guarda las tablas (`database/init/logistica.sql` las crea la primera vez).
+- **MariaDB** guarda las tablas (`database/init/01-logistica-completo.sql` las crea la primera vez).
 - **Directus** lee esas tablas y las expone como API REST automáticamente
   (`/items/<tabla>`), maneja usuarios/login (`/auth/login`), archivos (`/files`, `/assets`)
   y **Flows** (pequeños programas que corren en el servidor).
@@ -82,7 +83,7 @@ la API es `http://logistica-api:8055` (por eso en CloudBeaver el host es `db`).
 | `cloudbeaver_data` | Configuración de CloudBeaver |
 | `logistica_node_modules` | Dependencias npm de la app (solo dentro del contenedor) |
 
-> ⚠️ `database/init/logistica.sql` **solo se ejecuta la primera vez** que se crea el volumen
+> ⚠️ `database/init/01-logistica-completo.sql` **solo se ejecuta la primera vez** que se crea el volumen
 > `mariadb_data`. Cambiarlo después no altera una base ya existente (hay que aplicar el
 > cambio con SQL o en CloudBeaver).
 
@@ -121,7 +122,8 @@ La app en `:8100` se recompila sola al guardar cualquier archivo de `logistica/s
 ```
 docker/
 ├── docker-compose.yml          ← define los 5 contenedores
-├── database/init/logistica.sql ← tablas, ENUMs y datos de ejemplo (solo primera vez)
+├── database/init/01-logistica-completo.sql ← base completa: tablas, datos y config. de Directus (solo primera vez)
+├── database/esquema/logistica.sql         ← esquema original comentado (solo referencia, no se ejecuta)
 └── logistica/                  ← la app Ionic/Angular
     ├── capacitor.config.ts     ← nombre/id de la app móvil
     ├── angular.json            ← configuraciones de build (development, production, android)
@@ -467,7 +469,7 @@ Las opciones fijas existen en **dos lugares que deben coincidir**:
 3. (Opcional) icono en `apariencia.ts` → `iconoMetodoPago`.
 4. (Opcional) en Directus → Configuración → Modelo de datos → pagos → `metodo_pago`,
    agrega la opción al desplegable.
-5. Para que una instalación nueva lo tenga, actualiza también `database/init/logistica.sql`.
+5. Para que una instalación nueva lo tenga, vuelve a generar la base completa (sección 12).
 
 > Si quitas o renombras una opción que ya usan registros, primero actualiza esos registros
 > (`UPDATE pagos SET metodo_pago='Nuevo' WHERE metodo_pago='Viejo'`).
@@ -575,7 +577,44 @@ permitido en el firewall de Windows. `capacitor.config.ts` tiene `androidScheme:
 | Error de permisos (403) como cliente | El rol Cliente no tiene permisos a propósito; usa un Flow. |
 | "flows limit exceeded" | Directus permite 5 Flows; agrega rutas a `app-mi-cuenta` en vez de crear otro. |
 | No guarda una opción de lista | El valor no coincide exactamente con el ENUM (mayúsculas/acentos). |
-| Cambié `logistica.sql` y no pasa nada | Solo corre al crear la BD por primera vez. |
+| Cambié el `.sql` de `database/init` y no pasa nada | Solo corre al crear la BD por primera vez. |
 | El APK no conecta | IP cambió, otra Wi-Fi, Docker apagado o firewall bloqueando el 8000. |
 | Olvidé la contraseña de CloudBeaver | Borrar el volumen `docker_cloudbeaver_data` y reiniciar el contenedor (no toca la BD). |
 | No compila tras un cambio | `docker logs --since 2m logistica-ionic` muestra el archivo y la línea. |
+
+---
+
+## 12. Instalar desde GitHub y actualizar la base del repositorio
+
+Los pasos para instalar en otra PC están en el `README.md`. Aquí, cómo **mantener al día la
+base que va en el repositorio** cuando cambias tablas, Flows, roles o permisos en Directus.
+
+La configuración de Directus (roles, permisos, Flows, campos, relaciones) **vive dentro de
+MariaDB** (tablas `directus_*`), no en archivos. Por eso el repositorio incluye un volcado
+completo: `database/init/01-logistica-completo.sql`.
+
+Para regenerarlo con los cambios actuales:
+
+1. Crea una copia temporal de la base, limpia los datos personales y vuélcala
+   (sesiones, actividad, historial de cambios, archivos subidos y usuarios reales no deben subirse).
+   El procedimiento usado fue:
+   ```bash
+   docker exec -i logistica-db sh -s <<'EOF2'
+   M="mariadb -uroot -proot123"
+   $M -e "drop database if exists logistica_export; create database logistica_export;"
+   mariadb-dump -uroot -proot123 --single-transaction logistica | $M logistica_export
+   $M logistica_export -e "SET FOREIGN_KEY_CHECKS=0;
+     TRUNCATE directus_sessions; TRUNCATE directus_activity;
+     TRUNCATE directus_revisions; TRUNCATE directus_notifications;
+     UPDATE directus_users SET avatar=NULL, last_access=NULL, last_page=NULL, token=NULL;
+     DELETE FROM directus_files;"
+   # Borra aquí también los usuarios/clientes reales que no quieras publicar.
+   { echo "use logistica;"; mariadb-dump -uroot -proot123 --single-transaction --skip-dump-date logistica_export; } > /tmp/base.sql
+   $M -e "drop database logistica_export;"
+   EOF2
+   docker cp logistica-db:/tmp/base.sql database/init/01-logistica-completo.sql
+   ```
+2. Revisa que no lleve datos privados (`grep` de correos reales) y súbelo con `git add`, `git commit`, `git push`.
+
+> Las imágenes subidas (fotos de choferes, vehículos, avatares) están en el volumen
+> `directus_uploads` y **no** van al repositorio; en una instalación nueva esos campos quedan vacíos.
